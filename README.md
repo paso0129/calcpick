@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CalcPick
 
-## Getting Started
+Free online financial & everyday calculators — **[www.calcpick.com](https://www.calcpick.com)**
 
-First, run the development server:
+금융 계산기(대출 상환, 복리, 부채 상환 계획, 인플레이션, ROI)와 생활 계산기(퍼센트, 할인, 팁, 판매세, 단위 변환)를 한곳에 모은 정적 사이트입니다. 계산은 전부 브라우저에서 처리하고 서버는 없습니다.
+
+## Calculators
+
+| 금융 | 생활 |
+|---|---|
+| Mortgage, Auto Loan, Personal Loan, Student Loan | Percentage, Discount, Tip, Sales Tax |
+| Compound Interest (성장 차트) | Basic Calculator |
+| Debt Payoff (상환 일정 차트) | Unit Converter (Length, Weight, Temperature, Volume, Area, Speed, Time, Data) |
+| Inflation, ROI | |
+
+## Stack
+
+- Next.js 14 (App Router), React 18, TypeScript
+- Tailwind CSS, Recharts (복리·상환·인플레이션 차트)
+- 계산 로직은 `src/lib/calculators/`에 순수 함수로 분리하고 Vitest로 단위 테스트
+- 페이지마다 `opengraph-image.tsx`로 OG 이미지 생성, `manifest.ts`로 PWA 메타데이터
+- Vercel 배포
+
+## Development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build
+npm test         # vitest
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Structure
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/app/calculator/<name>/   # page.tsx + layout.tsx(메타데이터) + opengraph-image.tsx (+ Charts.tsx)
+src/lib/calculators/         # 계산 로직 + *.test.ts
+src/lib/constants.ts         # 사이트 이름·URL·설명
+```
