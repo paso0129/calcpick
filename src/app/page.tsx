@@ -16,13 +16,9 @@ export default function Home() {
       {/* Hero Section */}
       <section className="bg-gradient-to-b from-accent-500/10 to-transparent border-b border-dark-border">
         <div className="container mx-auto px-4 py-16 md:py-24 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold text-text-primary mb-4">
+          <h1 className="text-4xl md:text-5xl font-bold text-text-primary mb-8">
             Free Online Calculators &amp; Tools
           </h1>
-          <p className="text-lg text-text-secondary max-w-2xl mx-auto mb-8">
-            From unit conversions to mortgage planning &mdash; accurate, instant calculators
-            for everyday math and smarter financial decisions.
-          </p>
           <div className="flex items-center justify-center gap-4">
             <Link
               href="#calculators"

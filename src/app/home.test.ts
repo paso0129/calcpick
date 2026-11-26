@@ -37,7 +37,12 @@ describe('home page', () => {
     expect(UTILITY_CALCULATORS.filter((c) => tools.includes(c.description))).toEqual([]);
   });
 
-  it('points the hero call to action at the first section', () => {
-    expect(html).toContain('href="#calculators"');
+  it('keeps the hero short: heading and call to action, no description paragraph', () => {
+    const hero = html.slice(html.indexOf('<section'), html.indexOf('</section>'));
+
+    expect(hero).toContain('<h1');
+    expect(hero).not.toMatch(/<p[\s>]/);
+    expect(hero).toContain('href="#calculators"');
+    expect(hero).toContain('Explore All Tools');
   });
 });

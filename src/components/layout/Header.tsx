@@ -81,8 +81,12 @@ export default function Header() {
                 className="lg:hidden p-2 text-text-secondary hover:text-text-primary rounded-lg hover:bg-dark-elevated transition-colors"
                 aria-label="Open menu"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                {/* Calculator icon (user request) in place of the three-line hamburger. Kept apart from the
+                    logo mark: outlined gray stroke with a 3x3 key grid, not a filled blue tile. */}
+                <svg data-icon="calculator-menu" aria-hidden="true" className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <rect x="5" y="2.75" width="14" height="18.5" rx="2.25" strokeWidth={1.75} />
+                  <rect x="8" y="5.75" width="8" height="3" rx="0.75" strokeWidth={1.5} />
+                  <path strokeLinecap="round" strokeWidth={2.25} d="M8.75 12.25h.01M12 12.25h.01M15.25 12.25h.01M8.75 15.25h.01M12 15.25h.01M15.25 15.25h.01M8.75 18.25h.01M12 18.25h.01M15.25 18.25h.01" />
                 </svg>
               </button>
             </div>
