@@ -11,6 +11,9 @@ export interface UnitCategory {
   id: string;
   label: string;
   icon: string;
+  /** Unit ids preselected in From/To: US customary first, then its usual metric counterpart. */
+  defaultFrom: string;
+  defaultTo: string;
   units: UnitDef[];
 }
 
@@ -20,6 +23,8 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
     id: 'temperature',
     label: 'Temperature',
     icon: '🌡️',
+    defaultFrom: 'fahrenheit',
+    defaultTo: 'celsius',
     units: [
       { id: 'celsius', label: 'Celsius', symbol: '°C', toBase: 1 },
       { id: 'fahrenheit', label: 'Fahrenheit', symbol: '°F', toBase: 1 },
@@ -31,6 +36,8 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
     id: 'length',
     label: 'Length',
     icon: '📏',
+    defaultFrom: 'inch',
+    defaultTo: 'centimeter',
     units: [
       { id: 'millimeter', label: 'Millimeters', symbol: 'mm', toBase: 0.001 },
       { id: 'centimeter', label: 'Centimeters', symbol: 'cm', toBase: 0.01 },
@@ -47,6 +54,8 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
     id: 'weight',
     label: 'Weight',
     icon: '⚖️',
+    defaultFrom: 'pound',
+    defaultTo: 'kilogram',
     units: [
       { id: 'milligram', label: 'Milligrams', symbol: 'mg', toBase: 0.001 },
       { id: 'gram', label: 'Grams', symbol: 'g', toBase: 1 },
@@ -61,6 +70,8 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
     id: 'volume',
     label: 'Volume',
     icon: '🧪',
+    defaultFrom: 'us_gallon',
+    defaultTo: 'liter',
     units: [
       { id: 'milliliter', label: 'Milliliters', symbol: 'mL', toBase: 1 },
       { id: 'liter', label: 'Liters', symbol: 'L', toBase: 1000 },
@@ -77,6 +88,8 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
     id: 'digital',
     label: 'Digital Storage',
     icon: '💾',
+    defaultFrom: 'megabyte',
+    defaultTo: 'gigabyte',
     units: [
       { id: 'byte', label: 'Bytes', symbol: 'B', toBase: 1 },
       { id: 'kilobyte', label: 'Kilobytes', symbol: 'KB', toBase: 1024 },
@@ -91,6 +104,8 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
     id: 'area',
     label: 'Area',
     icon: '📐',
+    defaultFrom: 'sq_foot',
+    defaultTo: 'sq_meter',
     units: [
       { id: 'sq_millimeter', label: 'Square Millimeters', symbol: 'mm²', toBase: 0.000001 },
       { id: 'sq_centimeter', label: 'Square Centimeters', symbol: 'cm²', toBase: 0.0001 },
@@ -107,6 +122,8 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
     id: 'speed',
     label: 'Speed',
     icon: '🚀',
+    defaultFrom: 'mile_per_hour',
+    defaultTo: 'kilometer_per_hour',
     units: [
       { id: 'meter_per_second', label: 'Meters per Second', symbol: 'm/s', toBase: 1 },
       { id: 'kilometer_per_hour', label: 'Kilometers per Hour', symbol: 'km/h', toBase: 1 / 3.6 },
@@ -120,6 +137,8 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
     id: 'data_rate',
     label: 'Data Rate',
     icon: '📡',
+    defaultFrom: 'megabit_per_second',
+    defaultTo: 'megabyte_per_second',
     units: [
       { id: 'bit_per_second', label: 'Bits/sec', symbol: 'bps', toBase: 1 },
       { id: 'kilobit_per_second', label: 'Kilobits/sec', symbol: 'Kbps', toBase: 1000 },
@@ -134,6 +153,8 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
     id: 'energy',
     label: 'Energy',
     icon: '⚡',
+    defaultFrom: 'kilocalorie',
+    defaultTo: 'kilojoule',
     units: [
       { id: 'joule', label: 'Joules', symbol: 'J', toBase: 1 },
       { id: 'kilojoule', label: 'Kilojoules', symbol: 'kJ', toBase: 1000 },
@@ -149,6 +170,8 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
     id: 'time',
     label: 'Time',
     icon: '⏱️',
+    defaultFrom: 'hour',
+    defaultTo: 'minute',
     units: [
       { id: 'second', label: 'Seconds', symbol: 's', toBase: 1 },
       { id: 'minute', label: 'Minutes', symbol: 'min', toBase: 60 },
@@ -164,6 +187,8 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
     id: 'pressure',
     label: 'Pressure',
     icon: '🌀',
+    defaultFrom: 'psi',
+    defaultTo: 'bar',
     units: [
       { id: 'pascal', label: 'Pascals', symbol: 'Pa', toBase: 1 },
       { id: 'kilopascal', label: 'Kilopascals', symbol: 'kPa', toBase: 1000 },
@@ -178,6 +203,8 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
     id: 'power',
     label: 'Power',
     icon: '🔌',
+    defaultFrom: 'horsepower',
+    defaultTo: 'kilowatt',
     units: [
       { id: 'watt', label: 'Watts', symbol: 'W', toBase: 1 },
       { id: 'kilowatt', label: 'Kilowatts', symbol: 'kW', toBase: 1000 },
@@ -192,6 +219,8 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
     id: 'fuel_economy',
     label: 'Fuel Economy',
     icon: '⛽',
+    defaultFrom: 'mpg_us',
+    defaultTo: 'l_per_100km',
     units: [
       { id: 'km_per_liter', label: 'Kilometers/Liter', symbol: 'km/L', toBase: 1 },
       { id: 'mpg_us', label: 'Miles/Gallon (US)', symbol: 'mpg', toBase: 0.425144 },
@@ -204,6 +233,8 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
     id: 'frequency',
     label: 'Frequency',
     icon: '🔊',
+    defaultFrom: 'megahertz',
+    defaultTo: 'gigahertz',
     units: [
       { id: 'hertz', label: 'Hertz', symbol: 'Hz', toBase: 1 },
       { id: 'kilohertz', label: 'Kilohertz', symbol: 'kHz', toBase: 1000 },
@@ -217,6 +248,8 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
     id: 'angle',
     label: 'Angle',
     icon: '📐',
+    defaultFrom: 'degree',
+    defaultTo: 'radian',
     units: [
       { id: 'degree', label: 'Degrees', symbol: '°', toBase: 1 },
       { id: 'radian', label: 'Radians', symbol: 'rad', toBase: 180 / Math.PI },
@@ -231,6 +264,8 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
     id: 'force',
     label: 'Force',
     icon: '💪',
+    defaultFrom: 'pound_force',
+    defaultTo: 'newton',
     units: [
       { id: 'newton', label: 'Newtons', symbol: 'N', toBase: 1 },
       { id: 'kilonewton', label: 'Kilonewtons', symbol: 'kN', toBase: 1000 },
@@ -244,6 +279,8 @@ export const UNIT_CATEGORIES: UnitCategory[] = [
     id: 'radiation',
     label: 'Radiation',
     icon: '☢️',
+    defaultFrom: 'millirem',
+    defaultTo: 'millisievert',
     units: [
       { id: 'sievert', label: 'Sieverts', symbol: 'Sv', toBase: 1 },
       { id: 'millisievert', label: 'Millisieverts', symbol: 'mSv', toBase: 0.001 },
@@ -345,4 +382,25 @@ export function convert(
   if (!fromUnit || !toUnit) return value;
 
   return (value * fromUnit.toBase) / toUnit.toBase;
+}
+
+export interface UnitPair {
+  from: string;
+  to: string;
+}
+
+/**
+ * From/To units for a category: requested ids (e.g. from a share URL) when they
+ * belong to the category, otherwise the category defaults, decided per side.
+ */
+export function resolveUnitPair(
+  category: UnitCategory,
+  requestedFrom: string | null,
+  requestedTo: string | null,
+): UnitPair {
+  const has = (id: string | null): id is string => id !== null && category.units.some((u) => u.id === id);
+  return {
+    from: has(requestedFrom) ? requestedFrom : category.defaultFrom,
+    to: has(requestedTo) ? requestedTo : category.defaultTo,
+  };
 }

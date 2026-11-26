@@ -8,7 +8,8 @@ import { WebApplicationJsonLd, FAQJsonLd, BreadcrumbJsonLd } from '@/components/
 import AdSense from '@/components/ads/AdSense';
 import RelatedCalculators from '@/components/RelatedCalculators';
 import { SITE_URL } from '@/lib/constants';
-import { UNIT_CATEGORIES, convert } from '@/lib/units';
+import { UNIT_CATEGORIES, convert, resolveUnitPair } from '@/lib/units';
+import UnitSelect from '@/components/calculator/UnitSelect';
 import { UNIT_SEO } from '@/lib/unit-seo';
 import { buildShareUrl, getParamString, getParamNumber } from '@/lib/share';
 import { trackCalculatorUse } from '@/lib/analytics';
@@ -56,8 +57,8 @@ const FAQ_ITEMS = [
 
 export default function UnitConverterPage() {
   const [unitCategoryId, setUnitCategoryId] = useState(UNIT_CATEGORIES[0].id);
-  const [fromUnitId, setFromUnitId] = useState(UNIT_CATEGORIES[0].units[0].id);
-  const [toUnitId, setToUnitId] = useState(UNIT_CATEGORIES[0].units[1].id);
+  const [fromUnitId, setFromUnitId] = useState(UNIT_CATEGORIES[0].defaultFrom);
+  const [toUnitId, setToUnitId] = useState(UNIT_CATEGORIES[0].defaultTo);
   const [fromValue, setFromValue] = useState('');
   const [toValue, setToValue] = useState('');
   const [tracked, setTracked] = useState(false);
@@ -85,8 +86,7 @@ export default function UnitConverterPage() {
       const found = UNIT_CATEGORIES.find((c) => c.id === cat);
       if (found) {
         setUnitCategoryId(found.id);
-        const fromUnit = from && found.units.find((u) => u.id === from) ? from : found.units[0].id;
-        const toUnit = to && found.units.find((u) => u.id === to) ? to : (found.units.length > 1 ? found.units[1].id : found.units[0].id);
+        const { from: fromUnit, to: toUnit } = resolveUnitPair(found, from, to);
         setFromUnitId(fromUnit);
         setToUnitId(toUnit);
         if (v !== null) {
@@ -134,8 +134,8 @@ export default function UnitConverterPage() {
   const handleCategoryChange = useCallback((catId: string) => {
     setUnitCategoryId(catId);
     const cat = UNIT_CATEGORIES.find((c) => c.id === catId) ?? UNIT_CATEGORIES[0];
-    setFromUnitId(cat.units[0].id);
-    setToUnitId(cat.units.length > 1 ? cat.units[1].id : cat.units[0].id);
+    setFromUnitId(cat.defaultFrom);
+    setToUnitId(cat.defaultTo);
     setFromValue('');
     setToValue('');
   }, []);
@@ -213,16 +213,7 @@ export default function UnitConverterPage() {
               <div className="px-6 pb-6">
                 <div className="flex items-end gap-3">
                   <div className="flex-1 min-w-0">
-                    <label className="block text-xs text-text-tertiary mb-1.5">From</label>
-                    <select
-                      value={fromUnitId}
-                      onChange={(e) => handleFromUnitSelect(e.target.value)}
-                      className="w-full h-10 px-3 mb-2 rounded-lg bg-dark-elevated border border-dark-border text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500/40 transition-all cursor-pointer"
-                    >
-                      {currentCategory.units.map((u) => (
-                        <option key={u.id} value={u.id}>{u.label} ({u.symbol})</option>
-                      ))}
-                    </select>
+                    <UnitSelect id="from-unit" label="From" units={currentCategory.units} value={fromUnitId} onChange={handleFromUnitSelect} />
                     <input
                       type="number"
                       value={fromValue}
@@ -242,16 +233,7 @@ export default function UnitConverterPage() {
                     </svg>
                   </button>
                   <div className="flex-1 min-w-0">
-                    <label className="block text-xs text-text-tertiary mb-1.5">To</label>
-                    <select
-                      value={toUnitId}
-                      onChange={(e) => handleToUnitSelect(e.target.value)}
-                      className="w-full h-10 px-3 mb-2 rounded-lg bg-dark-elevated border border-dark-border text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500/40 transition-all cursor-pointer"
-                    >
-                      {currentCategory.units.map((u) => (
-                        <option key={u.id} value={u.id}>{u.label} ({u.symbol})</option>
-                      ))}
-                    </select>
+                    <UnitSelect id="to-unit" label="To" units={currentCategory.units} value={toUnitId} onChange={handleToUnitSelect} />
                     <input
                       type="number"
                       value={toValue}

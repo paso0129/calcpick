@@ -8,7 +8,8 @@ import ShareButton from '@/components/ui/ShareButton';
 import { WebApplicationJsonLd, FAQJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import AdSense from '@/components/ads/AdSense';
 import { SITE_URL } from '@/lib/constants';
-import { UNIT_CATEGORIES, convert } from '@/lib/units';
+import { UNIT_CATEGORIES, convert, resolveUnitPair } from '@/lib/units';
+import UnitSelect from '@/components/calculator/UnitSelect';
 import { UNIT_SEO } from '@/lib/unit-seo';
 import { buildShareUrl, getParamString, getParamNumber } from '@/lib/share';
 import { trackCalculatorUse } from '@/lib/analytics';
@@ -43,8 +44,9 @@ export default function UnitCategoryPage() {
   // Initialize units when category loads
   useEffect(() => {
     if (category && !loadedFromUrl.current) {
-      setFromUnitId(category.units[0].id);
-      setToUnitId(category.units.length > 1 ? category.units[1].id : category.units[0].id);
+      const defaults = resolveUnitPair(category, null, null);
+      setFromUnitId(defaults.from);
+      setToUnitId(defaults.to);
       setFromValue('');
       setToValue('');
     }
@@ -58,8 +60,7 @@ export default function UnitCategoryPage() {
       const v = getParamNumber(urlParams, 'v');
       if (from || to || v !== null) {
         loadedFromUrl.current = true;
-        const fromUnit = from && category.units.find((u) => u.id === from) ? from : category.units[0].id;
-        const toUnit = to && category.units.find((u) => u.id === to) ? to : (category.units.length > 1 ? category.units[1].id : category.units[0].id);
+        const { from: fromUnit, to: toUnit } = resolveUnitPair(category, from, to);
         setFromUnitId(fromUnit);
         setToUnitId(toUnit);
         if (v !== null) {
@@ -189,16 +190,7 @@ export default function UnitCategoryPage() {
                 <div className="flex items-end gap-3">
                   {/* From */}
                   <div className="flex-1 min-w-0">
-                    <label className="block text-xs text-text-tertiary mb-1.5">From</label>
-                    <select
-                      value={fromUnitId}
-                      onChange={(e) => handleFromUnitSelect(e.target.value)}
-                      className="w-full h-10 px-3 mb-2 rounded-lg bg-dark-elevated border border-dark-border text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500/40 transition-all cursor-pointer"
-                    >
-                      {category.units.map((u) => (
-                        <option key={u.id} value={u.id}>{u.label} ({u.symbol})</option>
-                      ))}
-                    </select>
+                    <UnitSelect id="from-unit" label="From" units={category.units} value={fromUnitId} onChange={handleFromUnitSelect} />
                     <input
                       type="number"
                       value={fromValue}
@@ -222,16 +214,7 @@ export default function UnitCategoryPage() {
 
                   {/* To */}
                   <div className="flex-1 min-w-0">
-                    <label className="block text-xs text-text-tertiary mb-1.5">To</label>
-                    <select
-                      value={toUnitId}
-                      onChange={(e) => handleToUnitSelect(e.target.value)}
-                      className="w-full h-10 px-3 mb-2 rounded-lg bg-dark-elevated border border-dark-border text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500/40 transition-all cursor-pointer"
-                    >
-                      {category.units.map((u) => (
-                        <option key={u.id} value={u.id}>{u.label} ({u.symbol})</option>
-                      ))}
-                    </select>
+                    <UnitSelect id="to-unit" label="To" units={category.units} value={toUnitId} onChange={handleToUnitSelect} />
                     <input
                       type="number"
                       value={toValue}
