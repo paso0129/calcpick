@@ -7,6 +7,7 @@ import ThemeProvider from "@/components/ui/ThemeProvider";
 import { WebSiteJsonLd, OrganizationJsonLd } from "@/components/seo/JsonLd";
 import CookieConsent from "@/components/ads/CookieConsent";
 import { SITE_NAME, SITE_URL, SITE_DESCRIPTION } from "@/lib/constants";
+import { DEFAULT_OPEN_GRAPH, DEFAULT_TITLE } from "@/lib/open-graph";
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
 
@@ -16,7 +17,7 @@ const GSC_VERIFICATION = process.env.NEXT_PUBLIC_GSC_VERIFICATION;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} - Free Online Financial Calculators`,
+    default: DEFAULT_TITLE,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -29,17 +30,11 @@ export const metadata: Metadata = {
   creator: SITE_NAME,
   // No alternates here: a root canonical is inherited by every page that does not set
   // its own, pointing them all at the home page. Each page declares its own canonical.
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: SITE_URL,
-    siteName: SITE_NAME,
-    title: `${SITE_NAME} - Free Online Financial Calculators`,
-    description: SITE_DESCRIPTION,
-  },
+  // No og:url here either, for the same reason: each page declares its own.
+  openGraph: DEFAULT_OPEN_GRAPH,
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} - Free Online Financial Calculators`,
+    title: DEFAULT_TITLE,
     description: SITE_DESCRIPTION,
   },
   robots: {

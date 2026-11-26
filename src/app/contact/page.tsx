@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { SITE_NAME, SITE_URL } from '@/lib/constants';
+import { openGraphWithUrl } from '@/lib/open-graph';
 
 export const metadata: Metadata = {
   title: 'Contact Us',
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: `${SITE_URL}/contact`,
   },
+  openGraph: openGraphWithUrl(`${SITE_URL}/contact`),
 };
 
 export default function ContactPage() {

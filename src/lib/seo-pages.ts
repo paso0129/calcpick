@@ -4,8 +4,8 @@
  * Unit-converter categories that stay in Google's index.
  *
  * Kept: everyday conversions with high US search demand (length, weight,
- * temperature, volume, area, speed) plus radiation, which has the deepest
- * unique content of all categories. The other categories are short template
+ * temperature, volume, area, speed, digital storage) plus radiation, which has
+ * the deepest unique content of all categories. The other categories are short template
  * pages; they render `noindex, follow` and stay out of the sitemap, but their
  * URLs keep working.
  */
@@ -16,6 +16,7 @@ export const INDEXED_UNIT_CATEGORIES: readonly string[] = [
   'volume',
   'area',
   'speed',
+  'digital',
   'radiation',
 ];
 
@@ -53,8 +54,9 @@ export const PAGE_LAST_MODIFIED: Readonly<Record<string, string>> = {
   '/calculator/unit-converter/volume': '2026-06-30',
   '/calculator/unit-converter/area': '2026-06-30',
   '/calculator/unit-converter/speed': '2026-06-30',
+  '/calculator/unit-converter/digital': '2026-06-30',
   '/calculator/unit-converter/radiation': '2026-06-30',
-  '/about': '2026-02-23',
+  '/about': '2026-11-26',
   '/contact': '2026-11-26',
   '/privacy': '2026-11-26',
   '/terms': '2026-11-26',

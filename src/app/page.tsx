@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CALCULATORS, SITE_NAME, SITE_URL } from '@/lib/constants';
+import { openGraphWithUrl } from '@/lib/open-graph';
 import AdSense from '@/components/ads/AdSense';
 
 export const metadata: Metadata = {
   alternates: { canonical: SITE_URL },
+  openGraph: openGraphWithUrl(SITE_URL),
 };
 
 const utilityCalcs = CALCULATORS.filter((c) => c.category === 'Utility');

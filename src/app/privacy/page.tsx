@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { SITE_NAME, SITE_URL } from '@/lib/constants';
+import { openGraphWithUrl } from '@/lib/open-graph';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: `${SITE_URL}/privacy`,
   },
+  openGraph: openGraphWithUrl(`${SITE_URL}/privacy`),
 };
 
 export default function PrivacyPage() {

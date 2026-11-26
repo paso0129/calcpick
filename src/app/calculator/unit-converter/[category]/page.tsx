@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { useParams } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
@@ -126,18 +126,8 @@ export default function UnitCategoryPage() {
     }
   }, [fromValue, fromUnitId, categorySlug]);
 
-  // 404 fallback
-  if (!seo || !category) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
-        <h1 className="text-2xl font-bold text-text-primary mb-4">Category Not Found</h1>
-        <p className="text-text-secondary mb-6">The unit category &quot;{categorySlug}&quot; does not exist.</p>
-        <Link href="/calculator/unit-converter" className="text-indigo-400 hover:text-indigo-300 underline">
-          Back to Unit Converter
-        </Link>
-      </div>
-    );
-  }
+  // The layout already answers unknown categories with a 404; this only narrows the types.
+  if (!seo || !category) notFound();
 
   const PAGE_URL = `${SITE_URL}/calculator/unit-converter/${categorySlug}`;
 

@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { SITE_NAME, SITE_URL, CALCULATORS } from '@/lib/constants';
+import { openGraphWithUrl } from '@/lib/open-graph';
 
 export const metadata: Metadata = {
   title: 'About Us',
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: `${SITE_URL}/about`,
   },
+  openGraph: openGraphWithUrl(`${SITE_URL}/about`),
 };
 
 export default function AboutPage() {

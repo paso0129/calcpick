@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Roboto_Mono } from 'next/font/google';
+import { notFound } from 'next/navigation';
 import { SITE_URL } from '@/lib/constants';
 import { UNIT_SEO } from '@/lib/unit-seo';
 import { isUnitCategoryIndexed } from '@/lib/seo-pages';
@@ -22,11 +23,8 @@ export async function generateMetadata({ params }: CategoryLayoutProps): Promise
   const { category } = await params;
   const seo = UNIT_SEO[category];
 
-  if (!seo) {
-    return {
-      title: { absolute: 'Unit Converter | CalcPick' },
-    };
-  }
+  // Unknown category: real 404 instead of a 200 "Category Not Found" page (soft 404).
+  if (!seo) notFound();
 
   const canonical = `${SITE_URL}/calculator/unit-converter/${category}`;
 
@@ -49,6 +47,9 @@ export async function generateMetadata({ params }: CategoryLayoutProps): Promise
   };
 }
 
-export default function UnitCategoryLayout({ children }: CategoryLayoutProps) {
+export default async function UnitCategoryLayout({ children, params }: CategoryLayoutProps) {
+  const { category } = await params;
+  if (!UNIT_SEO[category]) notFound();
+
   return <div className={robotoMono.variable}>{children}</div>;
 }

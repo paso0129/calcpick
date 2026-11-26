@@ -7,6 +7,10 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  // tsconfig keeps JSX for Next ("preserve"); tests that render a layout need the React 17+ runtime.
+  esbuild: {
+    jsx: 'automatic',
+  },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
