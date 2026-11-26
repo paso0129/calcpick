@@ -27,10 +27,8 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,
-  alternates: {
-    canonical: '/',
-    languages: { 'en': '/', 'x-default': '/' },
-  },
+  // No alternates here: a root canonical is inherited by every page that does not set
+  // its own, pointing them all at the home page. Each page declares its own canonical.
   openGraph: {
     type: "website",
     locale: "en_US",

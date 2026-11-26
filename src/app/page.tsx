@@ -1,6 +1,11 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CALCULATORS, SITE_NAME } from '@/lib/constants';
+import { CALCULATORS, SITE_NAME, SITE_URL } from '@/lib/constants';
 import AdSense from '@/components/ads/AdSense';
+
+export const metadata: Metadata = {
+  alternates: { canonical: SITE_URL },
+};
 
 const utilityCalcs = CALCULATORS.filter((c) => c.category === 'Utility');
 const financeCalcs = CALCULATORS.filter((c) => c.category === 'Finance');

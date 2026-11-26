@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Roboto_Mono } from 'next/font/google';
 import { SITE_URL } from '@/lib/constants';
 import { UNIT_SEO } from '@/lib/unit-seo';
+import { isUnitCategoryIndexed } from '@/lib/seo-pages';
 
 // Self-hosted via next/font (no runtime Google Fonts <link>, avoids FOUT/CLS).
 // Exposed as a CSS variable consumed by the converter inputs/result/table.
@@ -33,6 +34,7 @@ export async function generateMetadata({ params }: CategoryLayoutProps): Promise
     title: seo.pageTitle,
     description: seo.description,
     alternates: { canonical },
+    ...(isUnitCategoryIndexed(category) ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       title: seo.pageTitle,
       description: seo.description,

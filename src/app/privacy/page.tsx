@@ -5,6 +5,9 @@ import { SITE_NAME, SITE_URL } from '@/lib/constants';
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description: `Privacy Policy for ${SITE_NAME}. Learn how we collect, use, and protect your data, including our use of Google Analytics, Google AdSense, and cookies.`,
+  alternates: {
+    canonical: `${SITE_URL}/privacy`,
+  },
 };
 
 export default function PrivacyPage() {

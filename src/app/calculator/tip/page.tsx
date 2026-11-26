@@ -6,6 +6,7 @@ import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
 import { WebApplicationJsonLd, FAQJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import AdSense from '@/components/ads/AdSense';
+import RelatedCalculators from '@/components/RelatedCalculators';
 import { formatCurrency } from '@/lib/format';
 import { SITE_URL } from '@/lib/constants';
 import { buildShareUrl, getParamNumber } from '@/lib/share';
@@ -483,6 +484,8 @@ export default function TipCalculatorPage() {
             ))}
           </div>
         </div>
+
+        <RelatedCalculators slug="tip" />
 
         {/* Bottom Ad */}
         <AdSense slot="footer" variant="banner" />

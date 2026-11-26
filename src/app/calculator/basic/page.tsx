@@ -5,6 +5,7 @@ import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
 import { WebApplicationJsonLd, FAQJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import AdSense from '@/components/ads/AdSense';
+import RelatedCalculators from '@/components/RelatedCalculators';
 import { SITE_URL } from '@/lib/constants';
 import { buildShareUrl, getParamString, getParamNumber } from '@/lib/share';
 import { trackCalculatorUse } from '@/lib/analytics';
@@ -779,6 +780,10 @@ export default function BasicCalculatorPage() {
             </div>
           ))}
         </article>
+
+        <div className="mt-12 max-w-4xl mx-auto">
+          <RelatedCalculators slug="basic" />
+        </div>
       </div>
 
       {/* Fade-in animation style */}

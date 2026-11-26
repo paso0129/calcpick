@@ -5,6 +5,9 @@ import { SITE_NAME, SITE_URL } from '@/lib/constants';
 export const metadata: Metadata = {
   title: 'Terms of Service',
   description: `Terms of Service for ${SITE_NAME}. Please read these terms carefully before using our calculators.`,
+  alternates: {
+    canonical: `${SITE_URL}/terms`,
+  },
 };
 
 export default function TermsPage() {

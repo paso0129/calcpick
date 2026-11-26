@@ -5,6 +5,7 @@ import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
 import { WebApplicationJsonLd, FAQJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import AdSense from '@/components/ads/AdSense';
+import RelatedCalculators from '@/components/RelatedCalculators';
 import { SITE_URL } from '@/lib/constants';
 import { buildShareUrl, getParamNumber, getParamString } from '@/lib/share';
 import { trackCalculatorUse } from '@/lib/analytics';
@@ -425,6 +426,8 @@ export default function PercentageCalculatorPage() {
             ))}
           </div>
         </div>
+
+        <RelatedCalculators slug="percentage" />
 
         <AdSense slot="footer" variant="banner" />
       </div>

@@ -6,6 +6,7 @@ import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
 import { WebApplicationJsonLd, FAQJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import AdSense from '@/components/ads/AdSense';
+import RelatedCalculators from '@/components/RelatedCalculators';
 import { SITE_URL } from '@/lib/constants';
 import { UNIT_CATEGORIES, convert } from '@/lib/units';
 import { UNIT_SEO } from '@/lib/unit-seo';
@@ -352,6 +353,10 @@ export default function UnitConverterPage() {
             </div>
           ))}
         </article>
+
+        <div className="mt-12 max-w-4xl mx-auto">
+          <RelatedCalculators slug="unit-converter" />
+        </div>
       </div>
     </>
   );

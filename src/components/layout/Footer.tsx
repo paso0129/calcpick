@@ -36,6 +36,11 @@ export default function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href="/calculator" className="text-text-tertiary hover:text-accent-500 text-sm transition-colors">
+                  All Calculators
+                </Link>
+              </li>
             </ul>
           </div>
 

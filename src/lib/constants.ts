@@ -119,9 +119,15 @@ export const CALCULATORS: CalculatorMeta[] = [
   },
 ];
 
-// Contextual internal links: slug -> related calculator slugs (3-4 each).
+// Contextual internal links: slug -> related calculator slugs (2-4 each).
 // Used by <RelatedCalculators> to surface a tight, keyword-rich link row.
+// Every calculator in CALCULATORS needs an entry (enforced by constants.test.ts).
 export const RELATED_CALCULATORS: Record<string, string[]> = {
+  basic: ['percentage', 'unit-converter', 'tip'],
+  'unit-converter': ['basic', 'percentage'],
+  tip: ['percentage', 'discount', 'sales-tax'],
+  percentage: ['discount', 'tip', 'sales-tax', 'basic'],
+  discount: ['percentage', 'sales-tax', 'tip'],
   mortgage: ['auto-loan', 'personal-loan', 'compound-interest'],
   'auto-loan': ['personal-loan', 'mortgage', 'sales-tax'],
   'personal-loan': ['debt-payoff', 'auto-loan', 'mortgage'],

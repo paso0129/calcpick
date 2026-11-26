@@ -1,10 +1,13 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { SITE_NAME } from '@/lib/constants';
+import { SITE_NAME, SITE_URL } from '@/lib/constants';
 
 export const metadata: Metadata = {
   title: 'Contact Us',
   description: `Get in touch with the ${SITE_NAME} team. Send us feedback, bug reports, feature requests, or general inquiries.`,
+  alternates: {
+    canonical: `${SITE_URL}/contact`,
+  },
 };
 
 export default function ContactPage() {
