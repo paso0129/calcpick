@@ -1,10 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { CALCULATORS } from '@/lib/constants';
-
-const utilityCalcs = CALCULATORS.filter((c) => c.category === 'Utility');
-const financeCalcs = CALCULATORS.filter((c) => c.category === 'Finance');
+import { ALL_CALCULATORS_LINK, MOBILE_MENU_SECTIONS } from '@/lib/navigation';
 
 interface MobileMenuProps {
   open: boolean;
@@ -15,7 +12,7 @@ export default function MobileMenu({ open, onClose }: MobileMenuProps) {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 md:hidden">
+    <div className="fixed inset-0 z-50 lg:hidden">
       <div className="fixed inset-0 bg-black/50" onClick={onClose} />
       <div className="fixed right-0 top-0 bottom-0 w-72 bg-dark-surface border-l border-dark-border overflow-y-auto">
         <div className="flex items-center justify-between p-4 border-b border-dark-border">
@@ -32,41 +29,29 @@ export default function MobileMenu({ open, onClose }: MobileMenuProps) {
         </div>
 
         <nav className="p-4">
-          <div className="mb-4">
-            <p className="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-2">
-              Utility Tools
-            </p>
-            {utilityCalcs.map((calc) => (
-              <Link
-                key={calc.slug}
-                href={`/calculator/${calc.slug}`}
-                onClick={onClose}
-                className="flex items-center gap-3 px-3 py-2.5 text-text-secondary hover:text-accent-500 hover:bg-dark-elevated rounded-lg transition-colors"
-              >
-                <span className="text-lg">{calc.icon}</span>
-                <span className="text-sm">{calc.shortTitle}</span>
-              </Link>
-            ))}
-          </div>
-
-          <div className="mb-4">
-            <p className="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-2">
-              Finance Calculators
-            </p>
-            {financeCalcs.map((calc) => (
-              <Link
-                key={calc.slug}
-                href={`/calculator/${calc.slug}`}
-                onClick={onClose}
-                className="flex items-center gap-3 px-3 py-2.5 text-text-secondary hover:text-accent-500 hover:bg-dark-elevated rounded-lg transition-colors"
-              >
-                <span className="text-lg">{calc.icon}</span>
-                <span className="text-sm">{calc.shortTitle}</span>
-              </Link>
-            ))}
-          </div>
+          {MOBILE_MENU_SECTIONS.map((section) => (
+            <div key={section.label} className="mb-4">
+              <p className="text-xs font-semibold text-text-tertiary uppercase tracking-wider mb-2">
+                {section.label}
+              </p>
+              {section.items.map((calc) => (
+                <Link
+                  key={calc.slug}
+                  href={`/calculator/${calc.slug}`}
+                  onClick={onClose}
+                  className="flex items-center gap-3 px-3 py-2.5 text-text-secondary hover:text-accent-500 hover:bg-dark-elevated rounded-lg transition-colors"
+                >
+                  <span className="text-lg">{calc.icon}</span>
+                  <span className="text-sm">{calc.shortTitle}</span>
+                </Link>
+              ))}
+            </div>
+          ))}
 
           <div className="border-t border-dark-border pt-4">
+            <Link href={ALL_CALCULATORS_LINK.href} onClick={onClose} className="block px-3 py-2.5 text-sm font-medium text-text-secondary hover:text-accent-500 rounded-lg transition-colors">
+              {ALL_CALCULATORS_LINK.label}
+            </Link>
             <Link href="/about" onClick={onClose} className="block px-3 py-2.5 text-sm text-text-secondary hover:text-accent-500 rounded-lg transition-colors">
               About
             </Link>

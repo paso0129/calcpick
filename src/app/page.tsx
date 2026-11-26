@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CALCULATORS, SITE_NAME, SITE_URL } from '@/lib/constants';
+import { SITE_NAME, SITE_URL } from '@/lib/constants';
+import { FINANCE_CALCULATORS, UTILITY_CALCULATORS } from '@/lib/navigation';
 import { openGraphWithUrl } from '@/lib/open-graph';
 import AdSense from '@/components/ads/AdSense';
 
@@ -8,9 +9,6 @@ export const metadata: Metadata = {
   alternates: { canonical: SITE_URL },
   openGraph: openGraphWithUrl(SITE_URL),
 };
-
-const utilityCalcs = CALCULATORS.filter((c) => c.category === 'Utility');
-const financeCalcs = CALCULATORS.filter((c) => c.category === 'Finance');
 
 export default function Home() {
   return (
@@ -27,7 +25,7 @@ export default function Home() {
           </p>
           <div className="flex items-center justify-center gap-4">
             <Link
-              href="#tools"
+              href="#calculators"
               className="inline-flex items-center gap-2 bg-accent-500 hover:bg-accent-600 text-white font-medium px-6 py-3 rounded-lg transition-colors"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -41,47 +39,15 @@ export default function Home() {
 
       <AdSense slot="header" variant="banner" />
 
-      {/* Utility Tools */}
-      <section id="tools" className="container mx-auto px-4 pt-12 pb-6">
-        <h2 className="text-2xl font-bold text-text-primary mb-2">Utility Tools</h2>
-        <p className="text-text-secondary mb-8">
-          Essential everyday calculators and unit converters for quick, accurate results.
-        </p>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {utilityCalcs.map((calc) => (
-            <Link
-              key={calc.slug}
-              href={`/calculator/${calc.slug}`}
-              className="group bg-dark-surface border border-dark-border rounded-xl p-6 hover:border-accent-500/50 hover:shadow-lg hover:shadow-accent-500/5 transition-all"
-            >
-              <div className="text-3xl mb-3">{calc.icon}</div>
-              <h3 className="text-lg font-semibold text-text-primary group-hover:text-accent-500 transition-colors mb-2">
-                {calc.title}
-              </h3>
-              <p className="text-text-secondary text-sm leading-relaxed">
-                {calc.description}
-              </p>
-              <div className="mt-4 flex items-center text-accent-500 text-sm font-medium">
-                Try it
-                <svg className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Finance Calculators */}
-      <section id="calculators" className="container mx-auto px-4 py-6">
+      {/* Finance Calculators (main traffic) */}
+      <section id="calculators" className="container mx-auto px-4 pt-12 pb-6">
         <h2 className="text-2xl font-bold text-text-primary mb-2">Finance Calculators</h2>
         <p className="text-text-secondary mb-8">
           Powerful tools to help you plan loans, investments, and debt repayment.
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {financeCalcs.map((calc) => (
+          {FINANCE_CALCULATORS.map((calc) => (
             <Link
               key={calc.slug}
               href={`/calculator/${calc.slug}`}
@@ -100,6 +66,24 @@ export default function Home() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                 </svg>
               </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Utility Tools (compact: icon + name only) */}
+      <section id="tools" className="container mx-auto px-4 py-6">
+        <h2 className="text-lg font-semibold text-text-primary mb-3">Utility Tools</h2>
+
+        <div className="flex flex-wrap gap-2">
+          {UTILITY_CALCULATORS.map((calc) => (
+            <Link
+              key={calc.slug}
+              href={`/calculator/${calc.slug}`}
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-dark-surface border border-dark-border text-sm font-medium text-text-secondary hover:text-accent-500 hover:border-accent-500/50 transition-colors"
+            >
+              <span aria-hidden="true" className="text-base">{calc.icon}</span>
+              {calc.title}
             </Link>
           ))}
         </div>

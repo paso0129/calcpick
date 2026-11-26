@@ -1,29 +1,17 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import { useTheme } from '@/components/ui/ThemeProvider';
-import { CALCULATORS } from '@/lib/constants';
+import { ALL_CALCULATORS_LINK, HEADER_DIRECT_LINKS, HEADER_MENUS } from '@/lib/navigation';
 import MobileMenu from './MobileMenu';
+import NavDropdown from './NavDropdown';
 
-const utilityCalcs = CALCULATORS.filter((c) => c.category === 'Utility');
-const financeCalcs = CALCULATORS.filter((c) => c.category === 'Finance');
+const NAV_LINK_CLASS = 'text-sm text-text-secondary hover:text-accent-500 transition-colors whitespace-nowrap';
 
 export default function Header() {
   const { theme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [financeOpen, setFinanceOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setFinanceOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
 
   return (
     <>
@@ -43,52 +31,19 @@ export default function Header() {
               </span>
             </Link>
 
-            {/* Desktop Nav */}
-            <nav className="hidden md:flex items-center gap-6">
-              {utilityCalcs.map((calc) => (
-                <Link
-                  key={calc.slug}
-                  href={`/calculator/${calc.slug}`}
-                  className="text-sm text-text-secondary hover:text-accent-500 transition-colors"
-                >
+            {/* Desktop Nav (lg+; the full list does not fit at md): top finance calculators first, the rest in menus */}
+            <nav className="hidden lg:flex items-center gap-6">
+              {HEADER_DIRECT_LINKS.map((calc) => (
+                <Link key={calc.slug} href={`/calculator/${calc.slug}`} className={NAV_LINK_CLASS}>
                   {calc.shortTitle}
                 </Link>
               ))}
-
-              {/* Finance Dropdown */}
-              <div ref={dropdownRef} className="relative">
-                <button
-                  onClick={() => setFinanceOpen(!financeOpen)}
-                  onMouseEnter={() => setFinanceOpen(true)}
-                  className="flex items-center gap-1 text-sm text-text-secondary hover:text-accent-500 transition-colors"
-                >
-                  Finance
-                  <svg className={`w-3.5 h-3.5 transition-transform ${financeOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-
-                {financeOpen && (
-                  <div
-                    onMouseLeave={() => setFinanceOpen(false)}
-                    className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-56 bg-dark-surface border border-dark-border rounded-xl shadow-xl overflow-hidden"
-                  >
-                    <div className="py-1">
-                      {financeCalcs.map((calc) => (
-                        <Link
-                          key={calc.slug}
-                          href={`/calculator/${calc.slug}`}
-                          onClick={() => setFinanceOpen(false)}
-                          className="flex items-center gap-3 px-4 py-2.5 text-sm text-text-secondary hover:text-accent-500 hover:bg-dark-elevated transition-colors"
-                        >
-                          <span className="text-base">{calc.icon}</span>
-                          {calc.shortTitle}
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
+              {HEADER_MENUS.map((menu) => (
+                <NavDropdown key={menu.label} menu={menu} />
+              ))}
+              <Link href={ALL_CALCULATORS_LINK.href} className={NAV_LINK_CLASS}>
+                {ALL_CALCULATORS_LINK.label}
+              </Link>
             </nav>
 
             {/* Actions */}
@@ -112,7 +67,7 @@ export default function Header() {
               {/* Mobile menu button */}
               <button
                 onClick={() => setMobileMenuOpen(true)}
-                className="md:hidden p-2 text-text-secondary hover:text-text-primary rounded-lg hover:bg-dark-elevated transition-colors"
+                className="lg:hidden p-2 text-text-secondary hover:text-text-primary rounded-lg hover:bg-dark-elevated transition-colors"
                 aria-label="Open menu"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
