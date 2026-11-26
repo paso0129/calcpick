@@ -34,3 +34,9 @@ export const MOBILE_MENU_SECTIONS: readonly NavMenu[] = [
 ];
 
 export const ALL_CALCULATORS_LINK = { label: 'All Calculators', href: '/calculator' } as const;
+
+/**
+ * Tailwind `lg` breakpoint: from here the header shows the full nav (`hidden lg:flex`)
+ * and hides the mobile menu button (`lg:hidden`). Keep in sync with those classes.
+ */
+export const DESKTOP_NAV_MEDIA_QUERY = '(min-width: 1024px)';

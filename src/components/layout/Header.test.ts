@@ -3,8 +3,9 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import Header from './Header';
 import { MOBILE_MENU_ID } from './MobileMenu';
+import { MobileMenuProvider } from './MobileMenuProvider';
 
-const html = renderToStaticMarkup(createElement(Header));
+const html = renderToStaticMarkup(createElement(MobileMenuProvider, null, createElement(Header)));
 const menuButton = html.match(/<button[^>]*aria-label="Open menu"[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '';
 
 const HAMBURGER_PATH = 'M4 6h16M4 12h16M4 18h16';

@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import Home from './page';
+import { MobileMenuProvider } from '@/components/layout/MobileMenuProvider';
 import { FINANCE_CALCULATORS, UTILITY_CALCULATORS } from '@/lib/navigation';
 
-const html = renderToStaticMarkup(createElement(Home));
+// The hero button shares the header's mobile menu state, so render inside its provider.
+const html = renderToStaticMarkup(createElement(MobileMenuProvider, null, createElement(Home)));
 
 const sectionHtml = (id: string) => {
   const start = html.indexOf(`<section id="${id}"`);
@@ -40,9 +42,15 @@ describe('home page', () => {
   it('keeps the hero short: heading and call to action, no description paragraph', () => {
     const hero = html.slice(html.indexOf('<section'), html.indexOf('</section>'));
 
-    expect(hero).toContain('<h1');
+    expect(hero).toContain('>Loan, Mortgage &amp; Money Calculators</h1>');
     expect(hero).not.toMatch(/<p[\s>]/);
-    expect(hero).toContain('href="#calculators"');
-    expect(hero).toContain('Explore All Tools');
+  });
+
+  it('renders the hero call to action as a real link to all calculators (works without JS, crawlable)', () => {
+    const hero = html.slice(html.indexOf('<section'), html.indexOf('</section>'));
+    const cta = hero.match(/<a[^>]*>[\s\S]*?<\/a>/)?.[0] ?? '';
+
+    expect(cta).toContain('href="/calculator"');
+    expect(cta).toContain('Browse All Calculators');
   });
 });

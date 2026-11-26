@@ -4,6 +4,7 @@ import { SITE_NAME, SITE_URL } from '@/lib/constants';
 import { FINANCE_CALCULATORS, UTILITY_CALCULATORS } from '@/lib/navigation';
 import { openGraphWithUrl } from '@/lib/open-graph';
 import AdSense from '@/components/ads/AdSense';
+import BrowseCalculatorsButton from '@/components/home/BrowseCalculatorsButton';
 
 export const metadata: Metadata = {
   alternates: { canonical: SITE_URL },
@@ -17,18 +18,10 @@ export default function Home() {
       <section className="bg-gradient-to-b from-accent-500/10 to-transparent border-b border-dark-border">
         <div className="container mx-auto px-4 py-16 md:py-24 text-center">
           <h1 className="text-4xl md:text-5xl font-bold text-text-primary mb-8">
-            Free Online Calculators &amp; Tools
+            Loan, Mortgage &amp; Money Calculators
           </h1>
           <div className="flex items-center justify-center gap-4">
-            <Link
-              href="#calculators"
-              className="inline-flex items-center gap-2 bg-accent-500 hover:bg-accent-600 text-white font-medium px-6 py-3 rounded-lg transition-colors"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-              </svg>
-              Explore All Tools
-            </Link>
+            <BrowseCalculatorsButton />
           </div>
         </div>
       </section>
