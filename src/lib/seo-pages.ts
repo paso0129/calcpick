@@ -33,7 +33,7 @@ export function isUnitCategoryIndexed(categoryId: string): boolean {
  */
 export const PAGE_LAST_MODIFIED: Readonly<Record<string, string>> = {
   '/': '2026-11-26',
-  '/calculator': '2026-06-30',
+  '/calculator': '2026-11-26',
   '/calculator/basic': '2026-11-26',
   '/calculator/unit-converter': '2026-11-26',
   '/calculator/mortgage': '2026-06-30',

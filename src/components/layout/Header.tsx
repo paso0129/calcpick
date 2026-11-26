@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useTheme } from '@/components/ui/ThemeProvider';
 import { ALL_CALCULATORS_LINK, HEADER_DIRECT_LINKS, HEADER_MENUS } from '@/lib/navigation';
-import MobileMenu from './MobileMenu';
+import MobileMenu, { MOBILE_MENU_ID } from './MobileMenu';
 import NavDropdown from './NavDropdown';
 
 const NAV_LINK_CLASS = 'text-sm text-text-secondary hover:text-accent-500 transition-colors whitespace-nowrap';
@@ -12,6 +12,13 @@ const NAV_LINK_CLASS = 'text-sm text-text-secondary hover:text-accent-500 transi
 export default function Header() {
   const { theme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Closing the mobile menu (any way) returns focus to the button that opened it.
+  const closeMobileMenu = useCallback(() => {
+    setMobileMenuOpen(false);
+    menuButtonRef.current?.focus();
+  }, []);
 
   return (
     <>
@@ -66,7 +73,11 @@ export default function Header() {
 
               {/* Mobile menu button */}
               <button
+                ref={menuButtonRef}
+                type="button"
                 onClick={() => setMobileMenuOpen(true)}
+                aria-expanded={mobileMenuOpen}
+                aria-controls={MOBILE_MENU_ID}
                 className="lg:hidden p-2 text-text-secondary hover:text-text-primary rounded-lg hover:bg-dark-elevated transition-colors"
                 aria-label="Open menu"
               >
@@ -79,7 +90,7 @@ export default function Header() {
         </div>
       </header>
 
-      <MobileMenu open={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
+      <MobileMenu open={mobileMenuOpen} onClose={closeMobileMenu} />
     </>
   );
 }
