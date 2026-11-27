@@ -20,7 +20,7 @@ describe('mortgage notice messages', () => {
       ratios: { housingPercent: 27.44, totalPercent: 34.1 }, fhaTableUsable: false, today: '2026-11-27',
     });
     expect(messages.map((m) => m.id)).toEqual(['pmi-end', 'conforming-limit', 'debt-ratios']);
-    expect(messages[0].text).toMatch(/^PMI ends automatically after month 109 \(year 10\)\. You can ask to cancel from month 95\./);
+    expect(messages[0].text).toBe('PMI ends after month 109 (year 10). You can ask to cancel from month 95.');
     expect(messages[1].text).toBe('Above the 2026 baseline conforming limit ($832,750). Limits are higher in some counties.');
     expect(messages[2].text).toMatch(/^Housing ratio 27\.4% · Total debt ratio 34\.1%\./);
   });
@@ -40,5 +40,12 @@ describe('mortgage notice messages', () => {
     expect(pmi.source).toEqual({ label: 'Source: CFPB', url: expect.stringContaining('consumerfinance.gov') });
     expect(limit.source).toEqual({ label: 'Source: FHFA', url: expect.stringContaining('fhfa.gov') });
     expect(infoMessages({ ...ctx, today: null })[0].source).toBeUndefined();
+  });
+
+  it('PMI end without a request month is one sentence', async () => {
+    const { calculateMortgage: calc } = await import('@/lib/calculators/mortgage');
+    const result = { ...calc({ ...base, pmiRate: 0.5 }), pmiRequestMonth: null };
+    const [pmi] = infoMessages({ result, loanType: 'conventional', conforming: null, ratios: null, fhaTableUsable: false, today: null });
+    expect(pmi.text).toBe('PMI ends after month 109 (year 10).');
   });
 });

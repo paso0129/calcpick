@@ -6,8 +6,6 @@ import { NoticeItem } from '@/components/calculator/NoticeRegion';
 import { CONFORMING_LIMITS, PMI_CANCELLATION } from '@/lib/rules/mortgage-rules';
 import { isUsable, Rule } from '@/lib/rules/rule';
 
-const PMI_ASSUMPTION =
-  'Assumes you stay current on payments. "Original value" is the lower of the purchase price and the appraised value; this estimate uses the purchase price.';
 const RATIO_EXPLANATION =
   'Housing costs (principal, interest, taxes, insurance, PMI/MIP, HOA) and all debts divided by gross monthly income. Many lenders look for about 28% / 36%. Limits vary by lender and loan type.';
 
@@ -39,7 +37,7 @@ export interface InfoContext {
 function pmiEndMessage({ result, loanType }: InfoContext): string | null {
   if (loanType !== 'conventional' || !result.ltvOver80 || result.pmiAutoEndMonth === null) return null;
   const request = result.pmiRequestMonth !== null ? ` You can ask to cancel from month ${result.pmiRequestMonth}.` : '';
-  return `PMI ends automatically after ${monthWithYear(result.pmiAutoEndMonth)}.${request} ${PMI_ASSUMPTION}`;
+  return `PMI ends after ${monthWithYear(result.pmiAutoEndMonth)}.${request}`;
 }
 
 function fhaMessage({ result, loanType, fhaTableUsable }: InfoContext): string | null {

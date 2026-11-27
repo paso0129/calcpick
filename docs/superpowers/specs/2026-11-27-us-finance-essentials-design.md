@@ -831,3 +831,9 @@ Personal Loan 원금균등 카드의 First/Last payment 는 예정 상환표 기
   - head(title, description, canonical, robots, OG, WebApplication·BreadcrumbList JSON-LD)
   - 결과 영역의 도구성 표(단위 변환 Quick Reference, Tip Quick Reference, Discount·Sales Tax 참조 표)
 - 이 결정으로 11.3(본문·FAQ 보강)과 VA 요율 본문 표는 없어졌다. 공식 값 안내(PMI 종료, 컨포밍 한도, VA funding fee)에는 짧은 출처 링크만 둔다.
+
+### 17.7 PMI 종료 안내 한 줄 (사용자 결정, 2026-11-27)
+
+- 안내는 한 줄로 쓴다: `PMI ends after month {n} (year {y}). You can ask to cancel from month {m}.` 와 `Source: CFPB`(규칙이 usable 일 때). 요청 가능 월이 없으면 첫 문장만 쓴다.
+- 가정 문구("Assumes you stay current…", "Original value" 정의)는 뺀다(5.3 의 조건문 한 줄을 대체).
+
