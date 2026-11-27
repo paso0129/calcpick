@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
-import { WebApplicationJsonLd, FAQJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
+import { WebApplicationJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import AdSense from '@/components/ads/AdSense';
 import RelatedCalculators from '@/components/RelatedCalculators';
 import { formatCurrency } from '@/lib/format';
@@ -13,28 +13,6 @@ import { trackCalculatorUse } from '@/lib/analytics';
 
 const DISCOUNT_PRESETS = [10, 15, 20, 25, 30, 50];
 
-const FAQ_ITEMS = [
-  {
-    question: 'How do I calculate the sale price?',
-    answer:
-      'Multiply the original price by the discount percentage, divide by 100, then subtract from the original. For a $80 item at 25% off: $80 × 25 / 100 = $20 saved, final price = $80 − $20 = $60. This calculator does the math for you.',
-  },
-  {
-    question: 'How is sales tax applied to a discounted price?',
-    answer:
-      'Sales tax is applied to the discounted (sale) price, not the original. If a $100 item is 20% off, the taxable amount is $80. With 8% tax that adds $6.40, for a total of $86.40. Enter your local tax rate to see the after-tax total.',
-  },
-  {
-    question: 'How do I figure out the percent off from a sale price?',
-    answer:
-      'Divide the savings by the original price and multiply by 100. If something dropped from $50 to $35, you saved $15. The discount is ($15 / $50) × 100 = 30% off.',
-  },
-  {
-    question: 'How do stacked discounts work? (50% off plus 20% off)',
-    answer:
-      'Stacked discounts apply one after the other, not added together. A $100 item at 50% off becomes $50. Then 20% off of $50 is $40 — a total of 60% off, not 70%. Many stores apply additional coupons this way at checkout.',
-  },
-];
 
 const BREADCRUMB_ITEMS = [
   { label: 'Home', href: '/' },
@@ -97,7 +75,6 @@ export default function DiscountCalculatorPage() {
         url={`${SITE_URL}/calculator/discount`}
         applicationCategory="UtilitiesApplication"
       />
-      <FAQJsonLd questions={FAQ_ITEMS} />
       <BreadcrumbJsonLd items={BREADCRUMB_JSON_LD_ITEMS} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -106,13 +83,10 @@ export default function DiscountCalculatorPage() {
         </div>
 
         <div className="mb-8">
-          <div className="flex items-start justify-between gap-4 mb-3">
+          <div className="flex items-start justify-between gap-4">
             <h1 className="text-3xl sm:text-4xl font-bold text-text-primary">Discount Calculator</h1>
             <ShareButton getShareUrl={getShareUrl} slug="discount" />
           </div>
-          <p className="text-text-secondary text-lg max-w-3xl">
-            Calculate the sale price, total savings, and after-tax total for any discount.
-          </p>
         </div>
 
         <AdSense slot="header" variant="banner" />
@@ -296,84 +270,6 @@ export default function DiscountCalculatorPage() {
             <div className="mt-6">
               <AdSense slot="sidebar" variant="sidebar" format="rectangle" />
             </div>
-          </div>
-        </div>
-
-        {/* SEO Content */}
-        <div className="bg-dark-surface border border-dark-border rounded-xl p-6 sm:p-8 mb-8">
-          <article className="prose prose-invert max-w-none">
-            <h2 className="text-2xl font-bold text-text-primary mb-4">
-              How to Calculate a Discount
-            </h2>
-            <p className="text-text-secondary mb-4">
-              Calculating a discount comes down to two steps: figure out the dollar amount you save,
-              then subtract that from the original price. The formula is{' '}
-              <strong>savings = original × (percent / 100)</strong> and{' '}
-              <strong>sale price = original − savings</strong>. For example, 30% off a $50 shirt
-              saves $15, so you pay $35.
-            </p>
-
-            <h3 className="text-xl font-semibold text-text-primary mt-6 mb-3">
-              Quick Mental Math Tricks
-            </h3>
-            <ul className="text-text-secondary space-y-2 mb-4">
-              <li>
-                <strong className="text-text-primary">10% off:</strong> Move the decimal one place
-                left. $40 → $4 off → pay $36.
-              </li>
-              <li>
-                <strong className="text-text-primary">25% off:</strong> Divide by 4 to find savings.
-                $80 / 4 = $20 off → pay $60.
-              </li>
-              <li>
-                <strong className="text-text-primary">50% off:</strong> Half price. $90 → pay $45.
-              </li>
-              <li>
-                <strong className="text-text-primary">75% off:</strong> Pay one quarter of the
-                original. $80 → pay $20.
-              </li>
-            </ul>
-
-            <h3 className="text-xl font-semibold text-text-primary mt-6 mb-3">
-              Where Sales Tax Fits In
-            </h3>
-            <p className="text-text-secondary mb-4">
-              In the United States, sales tax is applied to the discounted price, not the original.
-              That means a deeper discount also reduces the tax you pay. Enter your local sales tax
-              rate above to see the true checkout total. The actual rate varies by state, county,
-              and sometimes city — typically 6% to 10% combined.
-            </p>
-
-            <h3 className="text-xl font-semibold text-text-primary mt-6 mb-3">
-              Stacked Discounts: 50% + 20% Is Not 70%
-            </h3>
-            <p className="text-text-secondary mb-4">
-              When stores apply &quot;extra 20% off the sale price,&quot; the second discount works on
-              the already-reduced amount. A $100 item at 50% off becomes $50; another 20% off brings
-              it to $40 — a 60% total discount, not 70%. The math: 1 − (0.5 × 0.8) = 0.6, or 60% off.
-            </p>
-
-            <h3 className="text-xl font-semibold text-text-primary mt-6 mb-3">
-              When the Discount Looks Big But Isn&apos;t
-            </h3>
-            <p className="text-text-secondary mb-4">
-              Watch for inflated &quot;original prices.&quot; A retailer that lists a $200 MSRP and sells
-              for $99 may always sell it at $99. Compare against verified historical prices or
-              check competitor pricing before assuming the discount represents real savings.
-            </p>
-          </article>
-        </div>
-
-        {/* FAQ */}
-        <div className="bg-dark-surface border border-dark-border rounded-xl p-6 sm:p-8 mb-8">
-          <h2 className="text-2xl font-bold text-text-primary mb-6">Frequently Asked Questions</h2>
-          <div className="space-y-6">
-            {FAQ_ITEMS.map((faq, index) => (
-              <div key={index} className="border-b border-dark-border pb-6 last:border-0 last:pb-0">
-                <h3 className="text-lg font-semibold text-text-primary mb-2">{faq.question}</h3>
-                <p className="text-text-secondary leading-relaxed">{faq.answer}</p>
-              </div>
-            ))}
           </div>
         </div>
 

@@ -5,7 +5,7 @@ import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
-import { WebApplicationJsonLd, FAQJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
+import { WebApplicationJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import AdSense from '@/components/ads/AdSense';
 import { SITE_URL } from '@/lib/constants';
 import { UNIT_CATEGORIES, convert, resolveUnitPair } from '@/lib/units';
@@ -157,7 +157,6 @@ export default function UnitCategoryPage() {
         url={PAGE_URL}
         applicationCategory="UtilitiesApplication"
       />
-      <FAQJsonLd questions={seo.faqs} />
       <BreadcrumbJsonLd items={breadcrumbJsonItems} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -179,7 +178,6 @@ export default function UnitCategoryPage() {
                       <span className="text-2xl">{category.icon}</span>
                       <h1 className="text-lg font-semibold text-text-primary">{seo.h1}</h1>
                     </div>
-                    <p className="text-sm text-text-tertiary">{seo.subtitle}</p>
                   </div>
                   <ShareButton getShareUrl={getShareUrl} slug={`unit-converter/${categorySlug}`} size="sm" />
                 </div>
@@ -299,25 +297,6 @@ export default function UnitCategoryPage() {
           <AdSense slot="in-article" variant="in-feed" />
         </div>
 
-        {/* SEO Content */}
-        <article className="mt-12 max-w-4xl mx-auto prose prose-slate dark:prose-invert prose-headings:text-text-primary prose-p:text-text-secondary prose-li:text-text-secondary">
-          {seo.article.map((section, idx) => (
-            <div key={idx}>
-              <h2>{section.heading}</h2>
-              {section.paragraphs.map((p, pIdx) => (
-                <p key={pIdx}>{p}</p>
-              ))}
-            </div>
-          ))}
-
-          <h2>Frequently Asked Questions</h2>
-          {seo.faqs.map((faq, idx) => (
-            <div key={idx}>
-              <h3>{faq.question}</h3>
-              <p>{faq.answer}</p>
-            </div>
-          ))}
-        </article>
       </div>
     </>
   );

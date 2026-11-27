@@ -3,6 +3,8 @@ import { formatCurrency, formatWholeDollars } from '@/lib/format';
 import { monthWithYear } from '@/lib/loan-text';
 import { ConformingNotice } from '@/lib/rules/mortgage-rule-lookups';
 import { NoticeItem } from '@/components/calculator/NoticeRegion';
+import { CONFORMING_LIMITS, PMI_CANCELLATION } from '@/lib/rules/mortgage-rules';
+import { isUsable, Rule } from '@/lib/rules/rule';
 
 const PMI_ASSUMPTION =
   'Assumes you stay current on payments. "Original value" is the lower of the purchase price and the appraised value; this estimate uses the purchase price.';
@@ -30,6 +32,8 @@ export interface InfoContext {
   conforming: ConformingNotice | null;
   ratios: DebtRatios | null;
   fhaTableUsable: boolean;
+  /** For source links: shown only while the rule is usable. */
+  today: string | null;
 }
 
 function pmiEndMessage({ result, loanType }: InfoContext): string | null {
@@ -45,6 +49,16 @@ function fhaMessage({ result, loanType, fhaTableUsable }: InfoContext): string |
 }
 
 /** Shown below the result card: extra-payment savings, PMI end, FHA, limits, ratios. */
+function sourceOf(rule: Rule<unknown> | undefined, today: string | null): NoticeItem['source'] {
+  const source = rule && isUsable(rule, today) ? rule.sources[0] : undefined;
+  return source ? { label: `Source: ${source.publisher}`, url: source.url } : undefined;
+}
+
+const SOURCES: Record<string, (ctx: InfoContext) => NoticeItem['source']> = {
+  'pmi-end': (ctx) => sourceOf(PMI_CANCELLATION, ctx.today),
+  'conforming-limit': (ctx) => sourceOf(CONFORMING_LIMITS.find((r) => r.value.year === ctx.conforming?.year), ctx.today),
+};
+
 export function infoMessages(ctx: InfoContext): NoticeItem[] {
   const { result, conforming, ratios } = ctx;
   const items: [string, string | null][] = [
@@ -60,5 +74,9 @@ export function infoMessages(ctx: InfoContext): NoticeItem[] {
       ? `Housing ratio ${ratios.housingPercent.toFixed(1)}% · Total debt ratio ${ratios.totalPercent.toFixed(1)}%. ${RATIO_EXPLANATION}`
       : null],
   ];
-  return items.flatMap(([id, text]) => (text === null ? [] : [{ id, text }]));
+  return items.flatMap(([id, text]) => {
+    if (text === null) return [];
+    const source = SOURCES[id]?.(ctx);
+    return [source ? { id, text, source } : { id, text }];
+  });
 }

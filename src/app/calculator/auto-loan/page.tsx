@@ -10,7 +10,7 @@ import PaymentChart from '@/components/calculator/PaymentChart';
 import CalculatorForm from '@/components/calculator/CalculatorForm';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
-import { WebApplicationJsonLd, FAQJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
+import { WebApplicationJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import AdSense from '@/components/ads/AdSense';
 import RelatedCalculators from '@/components/RelatedCalculators';
 import { calculateAutoLoan } from '@/lib/calculators/auto-loan';
@@ -25,10 +25,8 @@ import {
   parseAutoLoanOptions,
 } from '@/lib/calculators/auto-loan-options';
 import AutoLoanOptions from './AutoLoanOptions';
-import AutoLoanArticle from './AutoLoanArticle';
 import PriceBreakdown from './PriceBreakdown';
 import { buildAutoLoanResultItems } from './results';
-import { FAQ_ITEMS } from './faq';
 
 const LOAN_TERMS = [36, 48, 60, 72, 84];
 const NO_LOAN_MESSAGE = 'No loan needed — your down payment and trade-in cover the out-the-door price.';
@@ -119,7 +117,6 @@ export default function AutoLoanCalculatorPage() {
         url={`${SITE_URL}/calculator/auto-loan`}
         applicationCategory="FinanceApplication"
       />
-      <FAQJsonLd questions={FAQ_ITEMS} />
       <BreadcrumbJsonLd items={BREADCRUMB_JSON_LD_ITEMS} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -130,15 +127,12 @@ export default function AutoLoanCalculatorPage() {
 
         {/* Header */}
         <div className="mb-8">
-          <div className="flex items-start justify-between gap-4 mb-3">
+          <div className="flex items-start justify-between gap-4">
             <h1 className="text-3xl sm:text-4xl font-bold text-text-primary">
               Car Payment Calculator
             </h1>
             <ShareButton getShareUrl={getShareUrl} slug="auto-loan" />
           </div>
-          <p className="text-text-secondary text-lg max-w-3xl">
-            Estimate your monthly car payment with trade-in value, down payment, and auto loan terms.
-          </p>
         </div>
 
         {/* Top Ad */}
@@ -278,28 +272,6 @@ export default function AutoLoanCalculatorPage() {
 
         {/* In-Article Ad */}
         <AdSense slot="in-article" variant="in-feed" />
-
-        {/* SEO Content */}
-        <AutoLoanArticle />
-
-        {/* FAQ Section */}
-        <div className="bg-dark-surface border border-dark-border rounded-xl p-6 sm:p-8 mb-8">
-          <h2 className="text-2xl font-bold text-text-primary mb-6">
-            Frequently Asked Questions
-          </h2>
-          <div className="space-y-6">
-            {FAQ_ITEMS.map((faq, index) => (
-              <div key={index} className="border-b border-dark-border pb-6 last:border-0 last:pb-0">
-                <h3 className="text-lg font-semibold text-text-primary mb-2">
-                  {faq.question}
-                </h3>
-                <p className="text-text-secondary leading-relaxed">
-                  {faq.answer}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
 
         <RelatedCalculators slug="auto-loan" />
 

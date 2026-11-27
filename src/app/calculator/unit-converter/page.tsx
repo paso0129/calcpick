@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
-import { WebApplicationJsonLd, FAQJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
+import { WebApplicationJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import AdSense from '@/components/ads/AdSense';
 import RelatedCalculators from '@/components/RelatedCalculators';
 import { SITE_URL } from '@/lib/constants';
@@ -30,28 +30,6 @@ const BREADCRUMB_JSON_ITEMS = [
   { name: 'Unit Converter', url: PAGE_URL },
 ];
 
-const FAQ_ITEMS = [
-  {
-    question: 'How many unit categories does this converter support?',
-    answer:
-      'This unit converter supports 17 categories including Length, Weight, Temperature, Area, Volume, Speed, Time, Digital Storage, Pressure, Energy, Radiation, Frequency, Power, Angle, Force, Data Rate, and Fuel Economy. Each category has its own dedicated page with detailed conversion tables and reference information.',
-  },
-  {
-    question: 'How does temperature conversion work differently from other units?',
-    answer:
-      'Temperature conversion uses non-linear formulas rather than simple multiplication. Converting between Celsius, Fahrenheit, and Kelvin requires specific formulas: °F = °C × 9/5 + 32, and K = °C + 273.15. All other unit categories use a linear base-unit ratio for conversion.',
-  },
-  {
-    question: 'Can I convert in both directions?',
-    answer:
-      'Yes, the converter supports bidirectional input. You can type a value in either the left or right input field, and the other field will update automatically with the converted result. You can also use the swap button to quickly reverse the from and to units.',
-  },
-  {
-    question: 'Are the conversions accurate for professional use?',
-    answer:
-      'Yes, all conversions use precise mathematical constants and formulas. Results are displayed with up to 10 significant digits of precision, suitable for engineering, scientific, and professional applications. Temperature and fuel economy conversions use their respective non-linear formulas for exact results.',
-  },
-];
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
@@ -162,7 +140,6 @@ export default function UnitConverterPage() {
         url={PAGE_URL}
         applicationCategory="UtilitiesApplication"
       />
-      <FAQJsonLd questions={FAQ_ITEMS} />
       <BreadcrumbJsonLd items={BREADCRUMB_JSON_ITEMS} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -181,9 +158,6 @@ export default function UnitConverterPage() {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <h1 className="text-lg font-semibold text-text-primary">Unit Converter</h1>
-                    <p className="text-sm text-text-tertiary mt-1">
-                      Convert between 100+ units across 17 categories
-                    </p>
                   </div>
                   <ShareButton getShareUrl={getShareUrl} slug="unit-converter" size="sm" />
                 </div>
@@ -297,44 +271,6 @@ export default function UnitConverterPage() {
         <div className="mt-8">
           <AdSense slot="in-article" variant="in-feed" />
         </div>
-
-        {/* SEO Content */}
-        <article className="mt-12 max-w-4xl mx-auto prose prose-slate dark:prose-invert prose-headings:text-text-primary prose-p:text-text-secondary prose-li:text-text-secondary">
-          <h2>Free Online Unit Converter</h2>
-          <p>
-            CalcPick&apos;s unit converter covers 17 measurement categories with over 100 individual units.
-            Each category has a dedicated converter page with detailed reference tables, conversion formulas,
-            and frequently asked questions. Whether you need everyday conversions like miles to kilometers
-            or specialized conversions like sieverts to rem, every tool is free and works instantly in your browser.
-          </p>
-
-          <h2>Available Conversion Categories</h2>
-          <p>
-            <strong>Everyday Units:</strong> Length (meters, feet, miles), Weight (kilograms, pounds, ounces),
-            Temperature (Celsius, Fahrenheit, Kelvin), Volume (liters, gallons, cups), Time (seconds to years),
-            and Speed (km/h, mph, knots).
-          </p>
-          <p>
-            <strong>Engineering &amp; Science:</strong> Pressure (Pascal, PSI, bar), Energy (joules, kWh, BTU),
-            Power (watts, horsepower), Force (newtons, pound-force), Angle (degrees, radians), and
-            Radiation (sieverts, rem, grays).
-          </p>
-          <p>
-            <strong>Technology &amp; Transport:</strong> Digital Storage (bytes to petabytes), Data Rate
-            (Mbps, GB/s), Fuel Economy (MPG, L/100km), and Frequency (Hz, MHz, GHz).
-          </p>
-          <p>
-            Area (square meters, acres, hectares) rounds out the collection for real estate and land measurement needs.
-          </p>
-
-          <h2>Frequently Asked Questions</h2>
-          {FAQ_ITEMS.map((faq, idx) => (
-            <div key={idx}>
-              <h3>{faq.question}</h3>
-              <p>{faq.answer}</p>
-            </div>
-          ))}
-        </article>
 
         <div className="mt-12 max-w-4xl mx-auto">
           <RelatedCalculators slug="unit-converter" />

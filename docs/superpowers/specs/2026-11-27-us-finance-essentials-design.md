@@ -820,3 +820,14 @@ Personal Loan 원금균등 카드의 First/Last payment 는 예정 상환표 기
 - 규칙 값은 `FHA MIP 미확인`(HUD 403)만 남았다. VA·CFPB·FHFA 2026/2027 은 원문으로 대조했다.
 - FHA 연 MIP 표의 15년 이하 행에는 LTV 78/90 구간을 둔다. 행 판정은 정수 센트 비교로 한다.
 
+
+### 17.6 설명 글·FAQ·H1 소개 문구 삭제 (사용자 결정, 2026-11-27)
+
+- 결정: 모든 계산기 페이지(`/calculator/*`, 단위 변환 포함)에서 계산기 아래 설명 글, 화면 FAQ, FAQPage JSON-LD, H1 아래 한 줄 소개를 지운다. 홈·`/calculator` 허브·about 등은 범위 밖이다.
+- 이유(사용자): "여기 들어온 사람들은 계산기 쓰러 온 거지 설명 보려고 온 건 아니잖아."
+- 감수한 위험: 본문 텍스트가 줄어 긴 검색어 노출과 순위가 떨어질 수 있다. 사용자에게 설명했고, 사용자가 '전부 삭제'를 골랐다.
+- 남긴 것:
+  - 계산기 화면(입력, More options, 결과, 안내, 상환표, 차트), H1, Breadcrumb, Related calculators
+  - head(title, description, canonical, robots, OG, WebApplication·BreadcrumbList JSON-LD)
+  - 결과 영역의 도구성 표(단위 변환 Quick Reference, Tip Quick Reference, Discount·Sales Tax 참조 표)
+- 이 결정으로 11.3(본문·FAQ 보강)과 VA 요율 본문 표는 없어졌다. 공식 값 안내(PMI 종료, 컨포밍 한도, VA funding fee)에는 짧은 출처 링크만 둔다.

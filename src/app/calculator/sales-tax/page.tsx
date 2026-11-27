@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
-import { WebApplicationJsonLd, FAQJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
+import { WebApplicationJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import AdSense from '@/components/ads/AdSense';
 import RelatedCalculators from '@/components/RelatedCalculators';
 import { formatCurrency } from '@/lib/format';
@@ -72,33 +72,6 @@ const US_STATE_RATES: StateRate[] = [
   { name: 'Wyoming', rate: 5.44 },
 ];
 
-const FAQ_ITEMS = [
-  {
-    question: 'How do I add sales tax to a price?',
-    answer:
-      'Multiply the pre-tax price by the tax rate and add the result. For a $50 item with 8% tax: $50 × 0.08 = $4 tax, total = $54. Use the "Add Tax" mode above to do this instantly.',
-  },
-  {
-    question: 'How do I remove sales tax from a total?',
-    answer:
-      'Divide the tax-inclusive total by (1 + tax rate). For a $54 total at 8% tax: $54 / 1.08 = $50 pre-tax price. The "Remove Tax" mode above handles this calculation for you.',
-  },
-  {
-    question: 'Which US states have no sales tax?',
-    answer:
-      'Five states charge no general sales tax: Alaska, Delaware, Montana, New Hampshire, and Oregon. However, some localities in Alaska do collect local sales taxes.',
-  },
-  {
-    question: 'Why does the state rate shown differ from what I was charged?',
-    answer:
-      'This calculator shows average combined rates (state + average local). Your actual rate depends on the specific city and county where you made the purchase. Rates can vary significantly even within the same state.',
-  },
-  {
-    question: 'Is sales tax applied before or after a discount?',
-    answer:
-      'Sales tax is applied to the discounted (sale) price, not the original price. If a $100 item is 20% off, tax is calculated on the $80 sale price.',
-  },
-];
 
 const BREADCRUMB_ITEMS = [
   { label: 'Home', href: '/' },
@@ -189,7 +162,6 @@ export default function SalesTaxCalculatorPage() {
         url={`${SITE_URL}/calculator/sales-tax`}
         applicationCategory="FinanceApplication"
       />
-      <FAQJsonLd questions={FAQ_ITEMS} />
       <BreadcrumbJsonLd items={BREADCRUMB_JSON_LD_ITEMS} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -198,13 +170,10 @@ export default function SalesTaxCalculatorPage() {
         </div>
 
         <div className="mb-8">
-          <div className="flex items-start justify-between gap-4 mb-3">
+          <div className="flex items-start justify-between gap-4">
             <h1 className="text-3xl sm:text-4xl font-bold text-text-primary">Sales Tax Calculator</h1>
             <ShareButton getShareUrl={getShareUrl} slug="sales-tax" />
           </div>
-          <p className="text-text-secondary text-lg max-w-3xl">
-            Add sales tax to a price or reverse-calculate the pre-tax amount from a tax-inclusive total.
-          </p>
         </div>
 
         <AdSense slot="header" variant="banner" />
@@ -402,69 +371,6 @@ export default function SalesTaxCalculatorPage() {
             <div className="mt-6">
               <AdSense slot="sidebar" variant="sidebar" format="rectangle" />
             </div>
-          </div>
-        </div>
-
-        {/* SEO Content */}
-        <div className="bg-dark-surface border border-dark-border rounded-xl p-6 sm:p-8 mb-8">
-          <article className="prose prose-invert max-w-none">
-            <h2 className="text-2xl font-bold text-text-primary mb-4">
-              How Sales Tax Works in the United States
-            </h2>
-            <p className="text-text-secondary mb-4">
-              Sales tax is a consumption tax collected by retailers at the point of sale and remitted
-              to state and local governments. Unlike VAT (value-added tax) used in most other countries,
-              US sales tax is added on top of the listed price — so a $100 item plus 8% tax costs $108
-              at checkout.
-            </p>
-
-            <h3 className="text-xl font-semibold text-text-primary mt-6 mb-3">
-              Tax-Exclusive vs. Tax-Inclusive Pricing
-            </h3>
-            <p className="text-text-secondary mb-4">
-              <strong className="text-text-primary">Tax-exclusive</strong> (standard in the US): The
-              listed price does not include tax. Tax is calculated on top of the displayed amount.
-              Formula: <strong>total = price × (1 + rate / 100)</strong>.
-            </p>
-            <p className="text-text-secondary mb-4">
-              <strong className="text-text-primary">Tax-inclusive</strong> (common in Europe): The
-              listed price already includes tax. To find the pre-tax amount, divide by (1 + rate / 100).
-              Use the &quot;Remove Tax&quot; mode above for this calculation.
-            </p>
-
-            <h3 className="text-xl font-semibold text-text-primary mt-6 mb-3">
-              Why Rates Vary by State — and Within States
-            </h3>
-            <p className="text-text-secondary mb-4">
-              The US has no federal sales tax. Each state sets its own base rate, and counties and
-              cities can add local taxes on top. Louisiana and Tennessee consistently rank among the
-              highest combined rates (around 9.5%), while five states — Oregon, Montana, New Hampshire,
-              Delaware, and Alaska — have no statewide sales tax at all. Alaska allows local taxes,
-              so some Alaskan cities do collect sales tax.
-            </p>
-
-            <h3 className="text-xl font-semibold text-text-primary mt-6 mb-3">
-              What Is Typically Exempt from Sales Tax?
-            </h3>
-            <p className="text-text-secondary mb-4">
-              Exemptions vary widely by state but commonly include unprepared groceries, prescription
-              drugs, and medical equipment. Some states exempt clothing below a price threshold, and
-              many offer periodic &quot;tax holidays&quot; on school supplies or energy-efficient appliances.
-              Always verify your state&apos;s rules for the specific category of goods you are buying.
-            </p>
-          </article>
-        </div>
-
-        {/* FAQ */}
-        <div className="bg-dark-surface border border-dark-border rounded-xl p-6 sm:p-8 mb-8">
-          <h2 className="text-2xl font-bold text-text-primary mb-6">Frequently Asked Questions</h2>
-          <div className="space-y-6">
-            {FAQ_ITEMS.map((faq, index) => (
-              <div key={index} className="border-b border-dark-border pb-6 last:border-0 last:pb-0">
-                <h3 className="text-lg font-semibold text-text-primary mb-2">{faq.question}</h3>
-                <p className="text-text-secondary leading-relaxed">{faq.answer}</p>
-              </div>
-            ))}
           </div>
         </div>
 

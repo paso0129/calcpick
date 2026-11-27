@@ -9,7 +9,7 @@ import PaymentChart from '@/components/calculator/PaymentChart';
 import CalculatorForm from '@/components/calculator/CalculatorForm';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
-import { WebApplicationJsonLd, FAQJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
+import { WebApplicationJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import AdSense from '@/components/ads/AdSense';
 import RelatedCalculators from '@/components/RelatedCalculators';
 import { calculateMortgage, debtRatios } from '@/lib/calculators/mortgage';
@@ -26,12 +26,10 @@ import {
   parseMortgageOptions,
 } from '@/lib/calculators/mortgage-options';
 import MortgageOptions from './MortgageOptions';
-import MortgageArticle from './MortgageArticle';
 import LoanDetails from './LoanDetails';
 import NoticeRegion from '@/components/calculator/NoticeRegion';
 import { infoMessages, missingCostMessages } from './notice-messages';
 import { buildMortgageResultItems } from './results';
-import { FAQ_ITEMS } from './faq';
 import { SITE_URL } from '@/lib/constants';
 import { buildShareUrl, getParamNumber } from '@/lib/share';
 import { trackCalculatorUse } from '@/lib/analytics';
@@ -157,7 +155,6 @@ export default function MortgageCalculatorPage() {
         url={PAGE_URL}
         applicationCategory="FinanceApplication"
       />
-      <FAQJsonLd questions={FAQ_ITEMS} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Breadcrumb */}
@@ -167,15 +164,12 @@ export default function MortgageCalculatorPage() {
 
         {/* Page Header */}
         <div className="mb-8">
-          <div className="flex items-start justify-between gap-4 mb-2">
+          <div className="flex items-start justify-between gap-4">
             <h1 className="text-3xl sm:text-4xl font-bold text-text-primary">
               Mortgage Calculator
             </h1>
             <ShareButton getShareUrl={getShareUrl} slug="mortgage" />
           </div>
-          <p className="text-text-secondary text-lg">
-            Calculate your monthly mortgage payment with taxes and insurance included.
-          </p>
         </div>
 
         {/* Two-column layout */}
@@ -292,7 +286,7 @@ export default function MortgageCalculatorPage() {
                 kind="status"
                 live={false}
                 spacing="above"
-                notices={infoMessages({ result, loanType, conforming, ratios, fhaTableUsable: ruleInputs.fhaTableUsable })}
+                notices={infoMessages({ result, loanType, conforming, ratios, fhaTableUsable: ruleInputs.fhaTableUsable, today })}
               />
             </div>
 
@@ -331,11 +325,6 @@ export default function MortgageCalculatorPage() {
             </div>
           </>
         )}
-
-        {/* SEO Content Section */}
-        <div className="max-w-4xl mx-auto mb-12">
-          <MortgageArticle today={today} />
-        </div>
 
         <RelatedCalculators slug="mortgage" />
       </div>

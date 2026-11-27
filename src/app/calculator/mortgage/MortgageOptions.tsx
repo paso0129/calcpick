@@ -6,6 +6,7 @@ import OptionalNumberInput from '@/components/calculator/OptionalNumberInput';
 import SegmentedControl from '@/components/calculator/SegmentedControl';
 import { MORTGAGE_OPTION_RANGES, MortgageOptions as Options } from '@/lib/calculators/mortgage-options';
 import { MortgageRuleInputs } from '@/lib/rules/mortgage-rule-inputs';
+import { VA_FUNDING_FEE } from '@/lib/rules/mortgage-rules';
 
 const EXTRA_PAYMENT_MAX_MULTIPLE = 10;
 const BIWEEKLY_HELP =
@@ -73,7 +74,10 @@ function VaFields({ options, update, ruleInputs }: FieldProps) {
       )}
       {ruleInputs.vaSourceLine && !options.vaExempt && (
         <p className="text-text-tertiary text-xs -mt-2 mb-4">
-          Funding fee {ruleInputs.vaFundingFeeRate}% added to the loan. {ruleInputs.vaSourceLine}
+          Funding fee {ruleInputs.vaFundingFeeRate}% added to the loan.{' '}
+          <a href={VA_FUNDING_FEE.sources[0].url} className="underline hover:text-accent-500" rel="noopener noreferrer" target="_blank">
+            {ruleInputs.vaSourceLine}
+          </a>
         </p>
       )}
     </>

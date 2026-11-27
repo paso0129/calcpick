@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
-import { WebApplicationJsonLd, FAQJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
+import { WebApplicationJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import AdSense from '@/components/ads/AdSense';
 import RelatedCalculators from '@/components/RelatedCalculators';
 import { SITE_URL } from '@/lib/constants';
@@ -26,28 +26,6 @@ const BREADCRUMB_JSON_ITEMS = [
   { name: 'Professional Calculator', url: PAGE_URL },
 ];
 
-const FAQ_ITEMS = [
-  {
-    question: 'Is this calculator free to use?',
-    answer:
-      'Yes, this professional calculator is completely free to use with no registration required. It includes standard arithmetic operations, scientific functions, calculation history, and a built-in unit converter. You can access all features from any device with a web browser.',
-  },
-  {
-    question: 'Does the calculator support keyboard input?',
-    answer:
-      'Yes, full keyboard support is available. Use number keys (0-9) for digits, standard operators (+, -, *, /) for arithmetic, Enter or = for equals, Escape for clear (AC), Backspace to delete the last digit, and the period key for decimals. This makes the calculator as fast and intuitive as a desktop application.',
-  },
-  {
-    question: 'How accurate are the calculations?',
-    answer:
-      'The calculator uses JavaScript double-precision floating-point arithmetic (IEEE 754), which provides approximately 15-17 significant decimal digits of precision. For everyday calculations, this level of accuracy is more than sufficient. The calculator also applies rounding corrections to mitigate common floating-point display artifacts like 0.1 + 0.2 showing as 0.30000000000000004.',
-  },
-  {
-    question: 'Can I use the scientific functions on mobile?',
-    answer:
-      'Absolutely. The scientific mode toggle is fully responsive and works on all screen sizes. Tap the "Scientific" button to reveal trigonometric functions (sin, cos, tan), logarithms (log, ln), square root, power, and constants like pi and e. The expanded panel is optimized for touch input with appropriately sized buttons.',
-  },
-];
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -400,7 +378,6 @@ export default function BasicCalculatorPage() {
         url={PAGE_URL}
         applicationCategory="UtilitiesApplication"
       />
-      <FAQJsonLd questions={FAQ_ITEMS} />
       <BreadcrumbJsonLd items={BREADCRUMB_JSON_ITEMS} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -714,72 +691,6 @@ export default function BasicCalculatorPage() {
         <div className="mt-8">
           <AdSense slot="in-article" variant="in-feed" />
         </div>
-
-        {/* ── SEO Content ──────────────────────────────────────────── */}
-        <article className="mt-12 max-w-4xl mx-auto prose prose-slate dark:prose-invert prose-headings:text-text-primary prose-p:text-text-secondary prose-li:text-text-secondary">
-          <h2>How to Use This Professional Calculator</h2>
-          <p>
-            This professional calculator is designed to provide a seamless calculation experience whether
-            you are working on simple everyday arithmetic or more advanced mathematical operations. The
-            intuitive layout follows the familiar four-column grid used by desktop and mobile calculators
-            worldwide, ensuring you can get started immediately without any learning curve. Simply click
-            or tap the number and operator buttons to build your expression, then press the equals button
-            to see the result.
-          </p>
-          <p>
-            For power users, full keyboard support is built in. Use the number keys (0 through 9) along
-            with the standard arithmetic operators (+, -, *, /) to input calculations quickly. Press
-            Enter or the equals key to evaluate, Escape to clear, and Backspace to delete the last digit.
-            This makes the calculator just as efficient as a native desktop application, letting you keep
-            your hands on the keyboard for rapid data entry.
-          </p>
-          <p>
-            The Scientific mode unlocks trigonometric functions (sine, cosine, tangent), logarithms (base-10
-            log and natural log), square root, squaring, and mathematical constants pi and e. Toggle it on
-            with a single click to reveal the expanded function panel. Each scientific function applies to
-            the current display value and shows the applied operation in the equation sub-display so you
-            always know exactly what was computed.
-          </p>
-          <p>
-            The History panel keeps a running log of your most recent 20 calculations, displaying each
-            equation alongside its result. This is invaluable when working through multi-step problems or
-            when you need to reference a previous answer. Click the Re-use button on any history entry to
-            instantly load that result back into the calculator display, saving time and reducing errors
-            from manual re-entry.
-          </p>
-
-          <h2>The Importance of Precision in Mathematical Tools</h2>
-          <p>
-            Precision matters in every calculation, whether you are balancing a household budget, engineering
-            a structural component, or analyzing scientific data. Modern digital calculators use IEEE 754
-            double-precision floating-point representation, which supports approximately 15 to 17 significant
-            decimal digits. This level of precision handles virtually all practical computation needs, from
-            simple addition to complex scientific formulas involving very large or very small numbers.
-          </p>
-          <p>
-            However, floating-point arithmetic is not without its quirks. The classic example is that 0.1 + 0.2
-            evaluates to 0.30000000000000004 in raw binary floating-point representation rather than exactly 0.3.
-            This calculator applies intelligent rounding to mitigate these display artifacts, ensuring the
-            results you see are clean and human-readable. Behind the scenes, every intermediate calculation
-            is carried out at full machine precision before being formatted for display.
-          </p>
-          <p>
-            Reliable calculators are essential tools in education, finance, engineering, and science. A
-            miscalculation in a loan amortization schedule, a structural load analysis, or a chemical dosage
-            computation can have serious real-world consequences. By providing a transparent, well-tested
-            calculation engine with clear equation history, this tool helps users verify their work and build
-            confidence in their results.
-          </p>
-
-          {/* FAQ Section */}
-          <h2>Frequently Asked Questions</h2>
-          {FAQ_ITEMS.map((faq, idx) => (
-            <div key={idx}>
-              <h3>{faq.question}</h3>
-              <p>{faq.answer}</p>
-            </div>
-          ))}
-        </article>
 
         <div className="mt-12 max-w-4xl mx-auto">
           <RelatedCalculators slug="basic" />

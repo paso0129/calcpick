@@ -17,7 +17,7 @@ describe('mortgage notice messages', () => {
     const result = calculateMortgage({ ...base, pmiRate: 0.5 });
     const messages = infoMessages({
       result, loanType: 'conventional', conforming: { year: 2026, limit: 832750 },
-      ratios: { housingPercent: 27.44, totalPercent: 34.1 }, fhaTableUsable: false,
+      ratios: { housingPercent: 27.44, totalPercent: 34.1 }, fhaTableUsable: false, today: '2026-11-27',
     });
     expect(messages.map((m) => m.id)).toEqual(['pmi-end', 'conforming-limit', 'debt-ratios']);
     expect(messages[0].text).toMatch(/^PMI ends automatically after month 109 \(year 10\)\. You can ask to cancel from month 95\./);
@@ -27,9 +27,18 @@ describe('mortgage notice messages', () => {
 
   it('FHA estimate note only when MIP is included', () => {
     const fha = calculateMortgage({ ...base, downPayment: 12250, loanType: 'fha', fhaUpfrontRate: 1.75, fhaAnnualRate: 0.55 });
-    const ctx = { result: fha, loanType: 'fha' as const, conforming: null, ratios: null, fhaTableUsable: false };
+    const ctx = { result: fha, loanType: 'fha' as const, conforming: null, ratios: null, fhaTableUsable: false, today: '2026-11-27' };
     expect(infoMessages(ctx)[0].text).toMatch(/^FHA annual MIP is an estimate.*full term/);
     const blank = calculateMortgage({ ...base, loanType: 'fha', fhaAnnualRate: null });
     expect(infoMessages({ ...ctx, result: blank })).toEqual([]);
+  });
+
+  it('PMI end and conforming notices carry a short official source link while the rule is usable', () => {
+    const result = calculateMortgage({ ...base, pmiRate: 0.5 });
+    const ctx = { result, loanType: 'conventional' as const, conforming: { year: 2026, limit: 832750 }, ratios: null, fhaTableUsable: false };
+    const [pmi, limit] = infoMessages({ ...ctx, today: '2026-11-27' });
+    expect(pmi.source).toEqual({ label: 'Source: CFPB', url: expect.stringContaining('consumerfinance.gov') });
+    expect(limit.source).toEqual({ label: 'Source: FHFA', url: expect.stringContaining('fhfa.gov') });
+    expect(infoMessages({ ...ctx, today: null })[0].source).toBeUndefined();
   });
 });

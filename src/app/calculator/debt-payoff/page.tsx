@@ -10,7 +10,7 @@ import { DEBT_RANGES, MAX_DEBTS, canAddDebt, clampDebtField, debtsFromShare } fr
 import ComparisonPanel from '@/components/calculator/ComparisonPanel';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
-import { WebApplicationJsonLd, FAQJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
+import { WebApplicationJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import AdSense from '@/components/ads/AdSense';
 import RelatedCalculators from '@/components/RelatedCalculators';
 import { calculateDebtPayoff } from '@/lib/calculators/debt-payoff';
@@ -31,38 +31,6 @@ const DebtPayoffChart = dynamic(() => import('./Charts'), {
   ),
 });
 
-const FAQ_ITEMS = [
-  {
-    question: 'What is the difference between the snowball and avalanche methods?',
-    answer:
-      'The snowball method pays off debts from smallest balance to largest, giving you quick psychological wins. The avalanche method targets the highest interest rate first, which typically saves you more money in total interest over time. Both methods apply all extra payments to one target debt while making minimum payments on the rest.',
-  },
-  {
-    question: 'Avalanche vs snowball with extra payments — which is faster?',
-    answer:
-      'With the same extra payment amount, the avalanche method is almost always faster in total time-to-debt-free and saves more on interest, often by hundreds or thousands of dollars on typical debt loads. The snowball method usually closes individual accounts faster, which is why it feels faster — but mathematically, avalanche wins. The calculator above lets you compare both side by side with your actual debts and extra payment.',
-  },
-  {
-    question: 'How much extra should I pay toward my debt each month?',
-    answer:
-      'Any extra amount helps, but even $50-$200 per month can significantly reduce your payoff timeline and total interest paid. Use the calculator above to see how different extra payment amounts affect your results. The key is to choose an amount you can sustain consistently.',
-  },
-  {
-    question: 'Which debt payoff strategy is better?',
-    answer:
-      'The avalanche method is mathematically optimal because it minimizes total interest paid. However, the snowball method can be more motivating because you eliminate individual debts faster. The best strategy is the one you will stick with. If you need motivation, start with snowball; if you want to save the most money, choose avalanche.',
-  },
-  {
-    question: 'Can I switch between snowball and avalanche strategies mid-way?',
-    answer:
-      'Yes, you can switch strategies at any time. Some people start with the snowball method to build momentum by paying off a few small debts, then switch to avalanche to minimize interest on larger, higher-rate debts. The important thing is to keep making consistent extra payments regardless of the method.',
-  },
-  {
-    question: 'Does the debt avalanche method work with credit cards?',
-    answer:
-      'Yes — credit cards are the most common case where avalanche shines, because credit card APRs (often 18-29%) are far higher than personal loans or student loans. Paying minimums on lower-rate debts while throwing every extra dollar at the highest-rate credit card minimizes the interest you bleed each month. Just be sure to keep making the minimum payment on every account to avoid penalty APRs.',
-  },
-];
 
 const BREADCRUMB_ITEMS = [
   { label: 'Home', href: '/' },
@@ -215,7 +183,6 @@ export default function DebtPayoffCalculatorPage() {
         url={`${SITE_URL}/calculator/debt-payoff`}
         applicationCategory="FinanceApplication"
       />
-      <FAQJsonLd questions={FAQ_ITEMS} />
       <BreadcrumbJsonLd items={BREADCRUMB_JSON_LD_ITEMS} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -226,15 +193,12 @@ export default function DebtPayoffCalculatorPage() {
 
         {/* Header */}
         <div className="mb-8">
-          <div className="flex items-start justify-between gap-4 mb-3">
+          <div className="flex items-start justify-between gap-4">
             <h1 className="text-3xl sm:text-4xl font-bold text-text-primary">
               Debt Avalanche Calculator
             </h1>
             <ShareButton getShareUrl={getShareUrl} slug="debt-payoff" />
           </div>
-          <p className="text-text-secondary text-lg max-w-3xl">
-            Use the debt avalanche method to minimize total interest and become debt-free faster. Compare with the snowball strategy.
-          </p>
         </div>
 
         {/* Top Ad */}
@@ -468,102 +432,6 @@ export default function DebtPayoffCalculatorPage() {
 
         {/* In-Article Ad */}
         <AdSense slot="in-article" variant="in-feed" />
-
-        {/* SEO Content */}
-        <div className="bg-dark-surface border border-dark-border rounded-xl p-6 sm:p-8 mb-8">
-          <article className="prose prose-invert max-w-none">
-            <h2 className="text-2xl font-bold text-text-primary mb-4">
-              What Is the Debt Avalanche Method?
-            </h2>
-            <p className="text-text-secondary mb-4">
-              Paying off debt faster requires a strategic approach. The two most popular
-              methods are the <strong className="text-text-primary">debt snowball</strong> and
-              the <strong className="text-text-primary">debt avalanche</strong>. Both strategies
-              involve making minimum payments on all debts and directing any extra money toward
-              one target debt at a time. The difference lies in how you choose which debt to
-              target first.
-            </p>
-
-            <h3 className="text-xl font-semibold text-text-primary mt-6 mb-3">
-              The Snowball Method
-            </h3>
-            <p className="text-text-secondary mb-4">
-              With the snowball method, you order your debts from smallest balance to largest
-              and focus extra payments on the smallest debt first. Once that debt is eliminated,
-              you roll its minimum payment into the next smallest debt -- creating a
-              &quot;snowball&quot; effect. This method is powerful for motivation because you see
-              individual debts disappear quickly, keeping you on track.
-            </p>
-
-            <h3 className="text-xl font-semibold text-text-primary mt-6 mb-3">
-              The Avalanche Method
-            </h3>
-            <p className="text-text-secondary mb-4">
-              The avalanche method orders debts by interest rate from highest to lowest. You
-              direct all extra payments toward the debt with the highest interest rate first.
-              This approach is mathematically optimal because it minimizes the total interest
-              you pay over the life of your debts. However, if your highest-rate debt also has
-              a large balance, it may take longer before you fully eliminate your first debt.
-            </p>
-
-            <h3 className="text-xl font-semibold text-text-primary mt-6 mb-3">
-              Which Strategy Should You Choose?
-            </h3>
-            <p className="text-text-secondary mb-4">
-              If saving the most money is your priority, the avalanche method is the better
-              choice. If staying motivated matters more to you, the snowball method provides
-              faster psychological wins. In practice, the difference in total interest between
-              the two methods is often small. The most important factor is consistently making
-              extra payments -- regardless of which strategy you choose.
-            </p>
-
-            <h3 className="text-xl font-semibold text-text-primary mt-6 mb-3">
-              Tips for Accelerating Debt Payoff
-            </h3>
-            <ul className="text-text-secondary space-y-2 mb-4">
-              <li>
-                <strong className="text-text-primary">Automate your payments</strong> to ensure
-                you never miss a minimum payment or forget to apply extra funds.
-              </li>
-              <li>
-                <strong className="text-text-primary">Use windfalls wisely</strong> -- apply tax
-                refunds, bonuses, and unexpected income directly to your debt.
-              </li>
-              <li>
-                <strong className="text-text-primary">Avoid taking on new debt</strong> while
-                paying off existing balances. Cut up credit cards if needed.
-              </li>
-              <li>
-                <strong className="text-text-primary">Consider balance transfers</strong> to a
-                lower interest rate card, but watch out for transfer fees and promotional rate
-                expiration dates.
-              </li>
-              <li>
-                <strong className="text-text-primary">Track your progress</strong> monthly.
-                Seeing balances decrease keeps you motivated and accountable.
-              </li>
-            </ul>
-          </article>
-        </div>
-
-        {/* FAQ Section */}
-        <div className="bg-dark-surface border border-dark-border rounded-xl p-6 sm:p-8 mb-8">
-          <h2 className="text-2xl font-bold text-text-primary mb-6">
-            Frequently Asked Questions
-          </h2>
-          <div className="space-y-6">
-            {FAQ_ITEMS.map((faq, index) => (
-              <div key={index} className="border-b border-dark-border pb-6 last:border-0 last:pb-0">
-                <h3 className="text-lg font-semibold text-text-primary mb-2">
-                  {faq.question}
-                </h3>
-                <p className="text-text-secondary leading-relaxed">
-                  {faq.answer}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
 
         <RelatedCalculators slug="debt-payoff" />
 

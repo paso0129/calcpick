@@ -5,6 +5,8 @@ export interface NoticeItem {
    *  so a notice whose numbers change is updated in place instead of re-created. */
   id: string;
   text: string;
+  /** Short official-source link shown after the text (e.g. "Source: CFPB"). */
+  source?: { label: string; url: string };
 }
 
 interface NoticeRegionProps {
@@ -28,7 +30,19 @@ export default function NoticeRegion({ notices, kind, live, spacing }: NoticeReg
     : {};
   return (
     <div {...liveProps} className={`space-y-3 ${gap}`}>
-      {notices.map((notice) => <Notice key={notice.id} kind={kind}>{notice.text}</Notice>)}
+      {notices.map((notice) => (
+        <Notice key={notice.id} kind={kind}>
+          {notice.text}
+          {notice.source && (
+            <>
+              {' '}
+              <a href={notice.source.url} className="underline hover:text-accent-500" rel="noopener noreferrer" target="_blank">
+                {notice.source.label}
+              </a>
+            </>
+          )}
+        </Notice>
+      ))}
     </div>
   );
 }

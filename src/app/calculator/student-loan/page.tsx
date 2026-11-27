@@ -11,7 +11,7 @@ import PaymentChart from '@/components/calculator/PaymentChart';
 import CalculatorForm from '@/components/calculator/CalculatorForm';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
-import { WebApplicationJsonLd, FAQJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
+import { WebApplicationJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import AdSense from '@/components/ads/AdSense';
 import RelatedCalculators from '@/components/RelatedCalculators';
 import { calculateStudentLoan, compareStudentLoanPlans } from '@/lib/calculators/student-loan';
@@ -35,28 +35,6 @@ const PLAN_OPTIONS: { value: RepaymentPlan; label: string }[] = [
   { value: 'graduated', label: 'Graduated 10yr' },
 ];
 
-const FAQ_QUESTIONS = [
-  {
-    question: 'What is a student loan calculator?',
-    answer:
-      'A student loan calculator is a free online tool that helps you estimate your monthly payments, total interest costs, and overall repayment amount based on your loan balance, interest rate, and chosen repayment plan. It allows you to compare different repayment options side by side.',
-  },
-  {
-    question: 'What are the different student loan repayment plans?',
-    answer:
-      'The three main repayment plans are: Standard (10-year fixed payments), Extended (25-year fixed payments with lower monthly costs but more total interest), and Graduated (10-year plan where payments start low and increase every two years). Each plan has trade-offs between monthly affordability and total cost.',
-  },
-  {
-    question: 'How is student loan interest calculated?',
-    answer:
-      'Student loan interest is typically calculated daily based on your outstanding principal balance. The daily interest rate is your annual rate divided by 365.25. Each month, a portion of your payment covers the accrued interest, and the remainder reduces your principal balance.',
-  },
-  {
-    question: 'Should I choose a standard or extended repayment plan?',
-    answer:
-      'A standard 10-year plan has higher monthly payments but saves you significantly on total interest. An extended 25-year plan lowers your monthly payment but can cost thousands more in interest over the life of the loan. Use the comparison feature above to see the exact difference for your loan amount.',
-  },
-];
 
 const BREADCRUMB_ITEMS = [
   { label: 'Home', href: '/' },
@@ -131,7 +109,6 @@ export default function StudentLoanCalculatorPage() {
         url={`${SITE_URL}/calculator/student-loan`}
         applicationCategory="FinanceApplication"
       />
-      <FAQJsonLd questions={FAQ_QUESTIONS} />
       <BreadcrumbJsonLd items={BREADCRUMB_JSON_ITEMS} />
 
       <div className="max-w-6xl mx-auto px-4 py-8">
@@ -140,13 +117,10 @@ export default function StudentLoanCalculatorPage() {
 
         {/* Page Header */}
         <div className="mt-6 mb-8">
-          <div className="flex items-start justify-between gap-4 mb-2">
+          <div className="flex items-start justify-between gap-4">
             <h1 className="text-3xl font-bold text-text-primary">Student Loan Calculator</h1>
             <ShareButton getShareUrl={getShareUrl} slug="student-loan" />
           </div>
-          <p className="text-text-secondary">
-            Compare repayment plans and calculate your monthly student loan payments.
-          </p>
         </div>
 
         {/* Two Column Layout */}
@@ -299,62 +273,6 @@ export default function StudentLoanCalculatorPage() {
 
         {/* In-feed Ad */}
         <AdSense slot="in-article" variant="in-feed" />
-
-        {/* SEO Content */}
-        <div className="mt-12 mb-8">
-          <div className="bg-dark-surface border border-dark-border rounded-xl p-6 lg:p-8">
-            <h2 className="text-2xl font-bold text-text-primary mb-4">
-              How Does a Student Loan Calculator Work?
-            </h2>
-            <div className="prose prose-invert max-w-none text-text-secondary space-y-4">
-              <p>
-                A student loan calculator estimates your monthly payments and total repayment costs
-                based on your loan amount, interest rate, and chosen repayment plan. It uses standard
-                amortization formulas to break down each payment into principal and interest
-                components, giving you a clear picture of how your debt will be paid off over time.
-              </p>
-              <p>
-                The <strong className="text-text-primary">Standard repayment plan</strong> spreads
-                your loan over 10 years with fixed monthly payments. This is the fastest way to pay
-                off your loan and results in the least total interest paid. However, the monthly
-                payments are higher compared to other plans.
-              </p>
-              <p>
-                The <strong className="text-text-primary">Extended repayment plan</strong> stretches
-                payments over 25 years, significantly reducing your monthly obligation. While this
-                makes payments more manageable, you will pay substantially more in total interest
-                over the life of the loan.
-              </p>
-              <p>
-                The <strong className="text-text-primary">Graduated repayment plan</strong> also
-                spans 10 years but starts with lower payments that increase every two years. This can
-                be a good option if you expect your income to grow over time, though it typically
-                costs more in total interest than the standard plan.
-              </p>
-              <p>
-                Use the comparison panel above to see exactly how much each plan costs and choose the
-                option that best fits your budget and financial goals.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* FAQ Section */}
-        <div className="mb-8">
-          <div className="bg-dark-surface border border-dark-border rounded-xl p-6 lg:p-8">
-            <h2 className="text-2xl font-bold text-text-primary mb-6">
-              Frequently Asked Questions
-            </h2>
-            <div className="space-y-6">
-              {FAQ_QUESTIONS.map((faq, index) => (
-                <div key={index}>
-                  <h3 className="text-lg font-semibold text-text-primary mb-2">{faq.question}</h3>
-                  <p className="text-text-secondary leading-relaxed">{faq.answer}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
 
         <RelatedCalculators slug="student-loan" />
       </div>
