@@ -40,4 +40,14 @@ export const FAQ_ITEMS = [
     answer:
       'HOA fees are usually paid to your homeowners association, not to your lender, so they are not part of PITI. They are still a monthly cost of owning the home, so this calculator adds them to your total monthly payment when you enter them under More options.',
   },
+  {
+    question: 'How is FHA mortgage insurance different from PMI?',
+    answer:
+      'FHA loans charge a mortgage insurance premium (MIP) set by HUD instead of private mortgage insurance. There is an upfront premium, usually added to the loan amount, and an annual premium paid monthly. The PMI cancellation rules for conventional loans do not apply to FHA loans, so check your Loan Estimate for your rates and how long MIP lasts. Choose FHA under More options and enter those rates to include them.',
+  },
+  {
+    question: 'What is the VA funding fee?',
+    answer:
+      'The VA funding fee is a one-time charge on VA-backed home loans. It is a percentage of the loan amount that depends on your down payment and whether you have used the VA home loan benefit before, and it is usually added to the loan. Some borrowers do not pay it, such as veterans receiving VA compensation for a service-connected disability. VA loans do not charge monthly mortgage insurance. This calculator uses the rates published on VA.gov.',
+  },
 ];

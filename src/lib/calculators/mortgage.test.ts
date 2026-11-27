@@ -253,3 +253,63 @@ describe('calculateMortgage PITI, PMI, HOA, extra payments', () => {
     expect(Number.isNaN(result.totalPayment)).toBe(false);
   });
 });
+
+describe('calculateMortgage FHA and VA', () => {
+  const base = { homePrice: 350000, loanTerm: 30, interestRate: 6.5, propertyTax: 0, homeInsurance: 0 };
+
+  it('FHA 3.5% down, upfront 1.75%: fee financed into the loan', () => {
+    const r = calculateMortgage({ ...base, downPayment: 12250, loanType: 'fha', fhaUpfrontRate: 1.75, fhaAnnualRate: null });
+    expect(r.baseLoan).toBe(337750);
+    expect(r.financedFee).toBe(5910.63);
+    expect(r.loanAmount).toBe(343660.63);
+    expect(r.monthlyPrincipalInterest).toBe(2172.17);
+    expect(r.fhaMipNotIncluded).toBe(true);
+  });
+
+  it('FHA annual MIP 0.55%: first-year monthly $153.87 from average base-loan balance', () => {
+    const r = calculateMortgage({ ...base, downPayment: 12250, loanType: 'fha', fhaUpfrontRate: 1.75, fhaAnnualRate: 0.55 });
+    expect(r.monthlyMortgageInsurance).toBe(153.87);
+    expect(r.fhaMipNotIncluded).toBe(false);
+    expect(r.pmiAutoEndMonth).toBeNull();
+    expect(r.mortgageInsuranceTotal).toBeGreaterThan(153.87 * 12);
+    expect(r.costOfBorrowing).toBeCloseTo(r.totalInterest + 5910.63 + r.mortgageInsuranceTotal, 2);
+  });
+
+  it('FHA MIP stops after its duration', () => {
+    const full = calculateMortgage({ ...base, downPayment: 12250, loanType: 'fha', fhaUpfrontRate: 0, fhaAnnualRate: 0.5 });
+    const short = calculateMortgage({ ...base, downPayment: 12250, loanType: 'fha', fhaUpfrontRate: 0, fhaAnnualRate: 0.5, fhaMipMonths: 132 });
+    expect(short.mortgageInsuranceTotal).toBeLessThan(full.mortgageInsuranceTotal);
+  });
+
+  it('VA 0% down first use: 2.15% fee, P&I $2,259.80, no monthly MI', () => {
+    const r = calculateMortgage({ ...base, downPayment: 0, loanType: 'va', vaFundingFeeRate: 2.15 });
+    expect(r.financedFee).toBe(7525);
+    expect(r.monthlyPrincipalInterest).toBe(2259.8);
+    expect(r.monthlyMortgageInsurance).toBe(0);
+    expect(r.pmiAutoEndMonth).toBeNull();
+  });
+
+  it('VA fee by band: after first use $11,550, 5% down $4,987.50, 10% down $3,937.50, exempt 0', () => {
+    expect(calculateMortgage({ ...base, downPayment: 0, loanType: 'va', vaFundingFeeRate: 3.3 }).financedFee).toBe(11550);
+    expect(calculateMortgage({ ...base, downPayment: 17500, loanType: 'va', vaFundingFeeRate: 1.5 }).financedFee).toBe(4987.5);
+    expect(calculateMortgage({ ...base, downPayment: 35000, loanType: 'va', vaFundingFeeRate: 1.25 }).financedFee).toBe(3937.5);
+    const exempt = calculateMortgage({ ...base, downPayment: 0, loanType: 'va', vaFundingFeeRate: 0 });
+    expect(exempt.financedFee).toBe(0);
+    expect(exempt.loanAmount).toBe(350000);
+  });
+
+  it('PMI fields are ignored for FHA and VA', () => {
+    const r = calculateMortgage({ ...base, downPayment: 0, loanType: 'va', vaFundingFeeRate: 0, pmiRate: 1 });
+    expect(r.monthlyMortgageInsurance).toBe(0);
+    expect(r.pmiNotIncluded).toBe(false);
+  });
+});
+
+describe('debtRatios', () => {
+  it('housing and total debt ratios as percent of gross income', async () => {
+    const { debtRatios } = await import('./mortgage');
+    expect(debtRatios(2000, 500, 8000)).toEqual({ housingPercent: 25, totalPercent: 31.25 });
+    expect(debtRatios(2000, 500, null)).toBeNull();
+    expect(debtRatios(2000, 500, 0)).toBeNull();
+  });
+});

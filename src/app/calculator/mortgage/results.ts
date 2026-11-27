@@ -6,6 +6,8 @@ import { monthWithYear, termSubtext } from '@/lib/loan-text';
 export interface MortgageResultVisibility {
   /** Show the PMI / MIP cell (decided by option choice, not by a transient 0). */
   mortgageInsurance: boolean;
+  /** 'PMI' for conventional, 'FHA MIP' for FHA. */
+  insuranceLabel?: 'PMI' | 'FHA MIP';
   hoa: boolean;
 }
 
@@ -26,9 +28,11 @@ export function buildMortgageResultItems(
     { label: 'Home Insurance', value: formatCurrency(result.monthlyInsurance) },
     show.mortgageInsurance
       ? {
-        label: 'PMI',
+        label: show.insuranceLabel ?? 'PMI',
         value: formatCurrency(result.monthlyMortgageInsurance),
-        subtext: result.pmiAutoEndMonth ? `ends after ${monthWithYear(result.pmiAutoEndMonth)}` : undefined,
+        subtext: result.pmiAutoEndMonth
+          ? `ends after ${monthWithYear(result.pmiAutoEndMonth)}`
+          : show.insuranceLabel === 'FHA MIP' ? 'first year, estimate' : undefined,
       }
       : null,
     show.hoa ? { label: 'HOA', value: formatCurrency(result.monthlyHoa) } : null,
@@ -37,8 +41,8 @@ export function buildMortgageResultItems(
       value: formatCurrency(result.totalInterest),
       subtext: termSubtext(termMonths, result.payoffMonths),
     },
-    show.mortgageInsurance
-      ? { label: 'Cost of Borrowing', value: formatCurrency(result.costOfBorrowing), subtext: 'interest + mortgage insurance' }
+    show.mortgageInsurance || result.financedFee > 0
+      ? { label: 'Cost of Borrowing', value: formatCurrency(result.costOfBorrowing), subtext: 'interest + fees + mortgage insurance' }
       : null,
     { label: 'Total Paid', value: formatCurrency(result.totalPayment) },
   ];

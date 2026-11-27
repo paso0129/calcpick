@@ -1,11 +1,17 @@
 import ArticleSection from '@/components/calculator/ArticleSection';
 import FaqList from '@/components/calculator/FaqList';
 import { FAQ_ITEMS } from './faq';
+import VaFeeTable from './VaFeeTable';
 
 const CFPB_PMI_URL =
   'https://www.consumerfinance.gov/ask-cfpb/when-can-i-remove-private-mortgage-insurance-pmi-from-my-loan-en-202/';
 
-export default function MortgageArticle() {
+interface MortgageArticleProps {
+  /** null until mounted; rule-based text is drawn only when its rule is usable today. */
+  today: string | null;
+}
+
+export default function MortgageArticle({ today }: MortgageArticleProps) {
   return (
     <div className="bg-dark-surface border border-dark-border rounded-xl p-6 sm:p-8">
       <h2 className="text-2xl font-bold text-text-primary mb-4">How Does a Mortgage Calculator Work?</h2>
@@ -54,6 +60,17 @@ export default function MortgageArticle() {
           the year, which is how it works when your servicer applies each half-payment as soon
           as it arrives.
         </p>
+      </ArticleSection>
+
+      <ArticleSection heading="FHA and VA Loans" level={3}>
+        <p>
+          FHA loans replace PMI with an FHA mortgage insurance premium: an upfront premium that is
+          usually added to the loan, plus an annual premium paid monthly. Rates come from HUD, so enter
+          the ones on your Loan Estimate. VA loans have no monthly mortgage insurance, but most
+          borrowers pay a one-time funding fee that is added to the loan. Veterans who receive VA
+          compensation for a service-connected disability are among those who do not pay it.
+        </p>
+        <VaFeeTable today={today} />
       </ArticleSection>
 
       <FaqList items={FAQ_ITEMS} />

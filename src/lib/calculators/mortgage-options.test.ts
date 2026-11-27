@@ -38,3 +38,24 @@ describe('mortgage options', () => {
       .toBe('PMI 0.5% · HOA $250 · Extra $200/mo · Biweekly');
   });
 });
+
+describe('mortgage options: loan type, FHA, VA, income', () => {
+  it('round-trips FHA/VA/income options', () => {
+    const opts = {
+      ...DEFAULT_MORTGAGE_OPTIONS, loanType: 'va' as const, fhaUpfrontRate: 1.75, fhaAnnualRate: 0.55,
+      vaFirstUse: false, vaExempt: true, vaFeeRate: 2, grossMonthlyIncome: 9000, otherMonthlyDebts: 400,
+    };
+    const params = mortgageOptionsParams(opts);
+    expect(params).toEqual({ lty: 'va', fup: 1.75, fam: 0.55, vfu: 0, vx: 1, vfr: 2, inc: 9000, od: 400 });
+    expect(parseMortgageOptions(new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])))).toEqual(opts);
+  });
+
+  it('unknown loan type falls back to conventional', () => {
+    expect(parseMortgageOptions(new URLSearchParams('lty=usda')).loanType).toBe('conventional');
+  });
+
+  it('summary names the loan type and hides PMI for FHA', () => {
+    expect(mortgageOptionsSummary({ ...DEFAULT_MORTGAGE_OPTIONS, loanType: 'fha', pmiRate: 0.5, hoa: 250 })).toBe('FHA · HOA $250');
+    expect(mortgageOptionsSummary({ ...DEFAULT_MORTGAGE_OPTIONS, grossMonthlyIncome: 8000 })).toBe('Income');
+  });
+});

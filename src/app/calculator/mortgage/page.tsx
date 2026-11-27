@@ -4,7 +4,6 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import NumberInput from '@/components/calculator/NumberInput';
 import BalancedResultCard from '@/components/calculator/BalancedResultCard';
 import AdvancedOptions from '@/components/calculator/AdvancedOptions';
-import Notice from '@/components/calculator/Notice';
 import AmortizationTable from '@/components/calculator/AmortizationTable';
 import PaymentChart from '@/components/calculator/PaymentChart';
 import CalculatorForm from '@/components/calculator/CalculatorForm';
@@ -13,9 +12,11 @@ import ShareButton from '@/components/ui/ShareButton';
 import { WebApplicationJsonLd, FAQJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
 import AdSense from '@/components/ads/AdSense';
 import RelatedCalculators from '@/components/RelatedCalculators';
-import { calculateMortgage } from '@/lib/calculators/mortgage';
-import { formatCurrency } from '@/lib/format';
-import { monthWithYear } from '@/lib/loan-text';
+import { calculateMortgage, debtRatios } from '@/lib/calculators/mortgage';
+import { todayIso } from '@/lib/rules/rule';
+import { CONFORMING_LIMITS } from '@/lib/rules/mortgage-rules';
+import { conformingLimitNotice } from '@/lib/rules/mortgage-rule-lookups';
+import { resolveMortgageRuleInputs } from '@/lib/rules/mortgage-rule-inputs';
 import { useStickyFlag } from '@/lib/use-sticky-flag';
 import {
   DEFAULT_MORTGAGE_OPTIONS,
@@ -27,6 +28,7 @@ import {
 import MortgageOptions from './MortgageOptions';
 import MortgageArticle from './MortgageArticle';
 import LoanDetails from './LoanDetails';
+import { MortgageInfoNotices, MortgageMissingNotices } from './MortgageNotices';
 import { buildMortgageResultItems } from './results';
 import { FAQ_ITEMS } from './faq';
 import { SITE_URL } from '@/lib/constants';
@@ -51,8 +53,6 @@ const BREADCRUMB_JSON_ITEMS = [
 const DOWN_PAYMENT_STEP = 1000;
 const PAGE_DESCRIPTION =
   'Free mortgage calculator with PMI, HOA, taxes, and insurance. See your full monthly PITI payment, when PMI ends, and how extra or biweekly payments shorten your loan.';
-const PMI_ASSUMPTION =
-  'Assumes you stay current on payments. "Original value" is the lower of the purchase price and the appraised value; this estimate uses the purchase price.';
 
 export default function MortgageCalculatorPage() {
   const [homePrice, setHomePrice] = useState(350000);
@@ -63,9 +63,12 @@ export default function MortgageCalculatorPage() {
   const [homeInsurance, setHomeInsurance] = useState(1200);
   const [options, setOptions] = useState(DEFAULT_MORTGAGE_OPTIONS);
   const [optionsOpen, setOptionsOpen] = useState(false);
+  // Rule values depend on the date; resolved after mount so server and client render the same.
+  const [today, setToday] = useState<string | null>(null);
   const [tracked, setTracked] = useState(false);
 
   useEffect(() => {
+    setToday(todayIso());
     const params = new URLSearchParams(window.location.search);
     const hp = getParamNumber(params, 'hp');
     const dp = getParamNumber(params, 'dp');
@@ -92,6 +95,11 @@ export default function MortgageCalculatorPage() {
     [homePrice, downPayment, loanTerm, interestRate, propertyTax, homeInsurance, options]
   );
 
+  const ruleInputs = useMemo(
+    () => resolveMortgageRuleInputs(options, { homePrice, downPayment, loanTerm }, today),
+    [options, homePrice, downPayment, loanTerm, today]
+  );
+
   const result = useMemo(
     () =>
       calculateMortgage({
@@ -102,8 +110,12 @@ export default function MortgageCalculatorPage() {
         propertyTax,
         homeInsurance,
         ...options,
+        fhaUpfrontRate: ruleInputs.fhaUpfrontRate,
+        fhaAnnualRate: ruleInputs.fhaAnnualRate,
+        fhaMipMonths: ruleInputs.fhaMipMonths,
+        vaFundingFeeRate: ruleInputs.vaFundingFeeRate ?? 0,
       }),
-    [homePrice, downPayment, loanTerm, interestRate, propertyTax, homeInsurance, options]
+    [homePrice, downPayment, loanTerm, interestRate, propertyTax, homeInsurance, options, ruleInputs]
   );
 
   useEffect(() => {
@@ -115,8 +127,22 @@ export default function MortgageCalculatorPage() {
   }, [result.monthlyPayment, tracked]);
 
   const showHoa = useStickyFlag(options.hoa > 0, !optionsOpen);
-  const showPmi = result.ltvOver80 && options.pmiRate !== null;
-  const resultItems = buildMortgageResultItems(result, loanTerm * 12, { mortgageInsurance: showPmi, hoa: showHoa });
+  const { loanType } = options;
+  const isConventional = loanType === 'conventional';
+  const showPmi = isConventional && result.ltvOver80 && options.pmiRate !== null;
+  const showFhaMip = loanType === 'fha' && ruleInputs.fhaAnnualRate !== null;
+  const resultItems = buildMortgageResultItems(result, loanTerm * 12, {
+    mortgageInsurance: showPmi || showFhaMip,
+    insuranceLabel: showFhaMip ? 'FHA MIP' : 'PMI',
+    hoa: showHoa,
+  });
+  const missingCosts = {
+    pmi: isConventional && result.ltvOver80 && result.pmiNotIncluded,
+    fhaMip: loanType === 'fha' && (ruleInputs.fhaUpfrontRate === null || ruleInputs.fhaAnnualRate === null),
+    vaFee: loanType === 'va' && ruleInputs.vaFundingFeeRate === null,
+  };
+  const conforming = conformingLimitNotice(result.baseLoan, loanType, today, CONFORMING_LIMITS);
+  const ratios = debtRatios(result.monthlyPayment, options.otherMonthlyDebts, options.grossMonthlyIncome);
   const hasLoan = result.loanAmount > 0;
   const downPaymentPercent = homePrice > 0 ? ((downPayment / homePrice) * 100).toFixed(1) : '0.0';
   const downPaymentMax = Math.max(0, homePrice - DOWN_PAYMENT_STEP);
@@ -248,7 +274,8 @@ export default function MortgageCalculatorPage() {
                   options={options}
                   onChange={setOptions}
                   monthlyPrincipalInterest={result.monthlyPrincipalInterest}
-                  showPmi={result.ltvOver80}
+                  showPmi={isConventional && result.ltvOver80}
+                  ruleInputs={ruleInputs}
                 />
               </AdvancedOptions>
             </CalculatorForm>
@@ -256,30 +283,27 @@ export default function MortgageCalculatorPage() {
 
           {/* Right column - Results + Sidebar Ad */}
           <div className="lg:col-span-7 space-y-6">
-            {result.ltvOver80 && result.pmiNotIncluded && (
-              <Notice kind="status">PMI not included — enter your rate under More options.</Notice>
-            )}
+            <MortgageMissingNotices missing={missingCosts} />
 
             <BalancedResultCard title="Your Mortgage Summary" items={resultItems} />
 
-            {result.monthsSavedByExtra > 0 && (
-              <Notice kind="status">
-                Extra payments save {formatCurrency(result.interestSavedByExtra)} in interest
-                and {result.monthsSavedByExtra} months.
-              </Notice>
-            )}
-
-            {result.ltvOver80 && result.pmiAutoEndMonth !== null && (
-              <Notice kind="status">
-                PMI ends automatically after {monthWithYear(result.pmiAutoEndMonth)}.
-                {result.pmiRequestMonth !== null && ` You can ask to cancel from month ${result.pmiRequestMonth}.`}{' '}
-                <span className="text-text-tertiary">{PMI_ASSUMPTION}</span>
-              </Notice>
-            )}
+            <MortgageInfoNotices
+              result={result}
+              loanType={loanType}
+              conforming={conforming}
+              ratios={ratios}
+              fhaTableUsable={ruleInputs.fhaTableUsable}
+            />
 
             <AdSense slot="sidebar" variant="sidebar" format="auto" />
 
-            <LoanDetails homePrice={homePrice} downPayment={downPayment} loanTerm={loanTerm} result={result} />
+            <LoanDetails
+              homePrice={homePrice}
+              downPayment={downPayment}
+              loanTerm={loanTerm}
+              result={result}
+              feeLabel={loanType === 'va' ? 'VA Funding Fee' : 'Upfront MIP'}
+            />
           </div>
         </div>
 
@@ -309,7 +333,7 @@ export default function MortgageCalculatorPage() {
 
         {/* SEO Content Section */}
         <div className="max-w-4xl mx-auto mb-12">
-          <MortgageArticle />
+          <MortgageArticle today={today} />
         </div>
 
         <RelatedCalculators slug="mortgage" />
