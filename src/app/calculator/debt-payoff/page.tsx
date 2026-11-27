@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import ResultCard from '@/components/calculator/ResultCard';
+import Notice from '@/components/calculator/Notice';
 import ComparisonPanel from '@/components/calculator/ComparisonPanel';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
@@ -499,6 +500,16 @@ export default function DebtPayoffCalculatorPage() {
                 items={comparisonItems}
               />
             </div>
+
+            {selectedResult && selectedResult.neverPaysOff.length > 0 && (
+              <div className="mb-6 space-y-2">
+                {selectedResult.neverPaysOff.map((name) => (
+                  <Notice key={name} kind="alert">
+                    These payments never pay off {name}. Raise the payment.
+                  </Notice>
+                ))}
+              </div>
+            )}
 
             {/* Selected Strategy Result Card */}
             <div className="mb-8">

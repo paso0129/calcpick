@@ -49,6 +49,8 @@ export interface DebtPayoffResult {
   totalPayment: number;
   payoffMonths: number;
   payoffDate: string;
+  /** Debts still unpaid at the 360-month cap: their payments never cover the interest. */
+  neverPaysOff: string[];
   schedule: {
     month: number;
     debts: { name: string; payment: number; balance: number }[];

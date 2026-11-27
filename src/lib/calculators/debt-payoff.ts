@@ -1,5 +1,8 @@
 import { DebtItem, DebtPayoffResult } from '@/types/calculator';
 
+const MAX_MONTHS = 360; // 30 year cap
+const PAID_OFF_THRESHOLD = 0.01;
+
 export function calculateDebtPayoff(
   debts: DebtItem[],
   extraPayment: number,
@@ -18,7 +21,7 @@ export function calculateDebtPayoff(
 
   const schedule: DebtPayoffResult['schedule'] = [];
   let month = 0;
-  const maxMonths = 360; // 30 year cap
+  const maxMonths = MAX_MONTHS;
 
   while (balances.some(b => b > 0.01) && month < maxMonths) {
     month++;
@@ -73,6 +76,7 @@ export function calculateDebtPayoff(
     totalPayment,
     payoffMonths: month,
     payoffDate: payoffDateStr,
+    neverPaysOff: names.filter((_, i) => balances[i] > PAID_OFF_THRESHOLD),
     schedule,
   };
 }

@@ -101,3 +101,22 @@ describe('calculateDebtPayoff', () => {
     expect(JSON.stringify(debts)).toBe(snapshot);
   });
 });
+
+describe('calculateDebtPayoff never-pays-off warning', () => {
+  const card = { id: '1', name: 'Store card', balance: 10000, rate: 24, minPayment: 150 };
+  const car = { id: '2', name: 'Car', balance: 5000, rate: 5, minPayment: 300 };
+
+  it('names debts whose payments never cover the interest', () => {
+    const r = calculateDebtPayoff([card], 0, 'avalanche');
+    expect(r.payoffMonths).toBe(360);
+    expect(r.neverPaysOff).toEqual(['Store card']);
+  });
+
+  it('is empty when extra payment reaches the debt', () => {
+    expect(calculateDebtPayoff([card], 500, 'avalanche').neverPaysOff).toEqual([]);
+  });
+
+  it('freed-up payments from other debts can rescue it', () => {
+    expect(calculateDebtPayoff([card, car], 0, 'snowball').neverPaysOff).toEqual([]);
+  });
+});
