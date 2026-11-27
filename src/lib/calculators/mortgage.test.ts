@@ -155,3 +155,101 @@ describe('calculateMortgage cent rules', () => {
     expect(result.payoffMonths).toBe(360);
   });
 });
+
+describe('calculateMortgage PITI, PMI, HOA, extra payments', () => {
+  const base = {
+    homePrice: 350000,
+    downPayment: 35000,
+    loanTerm: 30,
+    interestRate: 6.5,
+    propertyTax: 3600,
+    homeInsurance: 1200,
+  };
+
+  it('LTV exactly 80% has no PMI', () => {
+    const result = calculateMortgage({ ...base, downPayment: 70000, pmiRate: 0.5 });
+    expect(result.ltvOver80).toBe(false);
+    expect(result.monthlyMortgageInsurance).toBe(0);
+    expect(result.pmiAutoEndMonth).toBeNull();
+  });
+
+  it('LTV 80.01% adds PMI', () => {
+    const result = calculateMortgage({ ...base, homePrice: 100000, downPayment: 19990, pmiRate: 0.5 });
+    expect(result.ltvOver80).toBe(true);
+    expect(result.monthlyMortgageInsurance).toBeGreaterThan(0);
+  });
+
+  it('10% down, PMI 0.5%: $131.25/mo, ends at month 109, cancel request from month 95', () => {
+    const result = calculateMortgage({ ...base, pmiRate: 0.5 });
+    expect(result.baseLoan).toBe(315000);
+    expect(result.monthlyMortgageInsurance).toBe(131.25);
+    expect(result.pmiAutoEndMonth).toBe(109);
+    expect(result.pmiRequestMonth).toBe(95);
+    expect(result.mortgageInsuranceTotal).toBe(131.25 * 109);
+    expect(result.pmiNotIncluded).toBe(false);
+  });
+
+  it('blank PMI rate computes PMI as 0 and flags it', () => {
+    const result = calculateMortgage({ ...base, pmiRate: null });
+    expect(result.monthlyMortgageInsurance).toBe(0);
+    expect(result.pmiNotIncluded).toBe(true);
+    expect(result.pmiAutoEndMonth).toBe(109);
+  });
+
+  it('a 0% PMI rate is a real value, not a blank', () => {
+    const result = calculateMortgage({ ...base, pmiRate: 0 });
+    expect(result.pmiNotIncluded).toBe(false);
+  });
+
+  it('PMI and escrow totals stop at payoff when extra payments end the loan early', () => {
+    const result = calculateMortgage({ ...base, pmiRate: 0.5, hoa: 100, extraMonthly: 100000 });
+    expect(result.payoffMonths).toBeLessThan(109);
+    expect(result.mortgageInsuranceTotal).toBeCloseTo(131.25 * result.payoffMonths, 2);
+    const escrowCents = (30000 + 10000 + 10000) * result.payoffMonths;
+    const expectedCents = Math.round(result.totalInterest * 100) + 31_500_000 + escrowCents
+      + 13125 * result.payoffMonths;
+    expect(Math.round(result.totalPayment * 100)).toBe(expectedCents);
+  });
+
+  it('15-year loan uses the earlier of 78% and the midpoint (78% first)', () => {
+    const result = calculateMortgage({ ...base, loanTerm: 15, pmiRate: 0.5 });
+    expect(result.pmiAutoEndMonth).toBe(37);
+  });
+
+  it('midpoint (month 181) ends PMI when 78% comes later', () => {
+    const result = calculateMortgage({ ...base, downPayment: 0, interestRate: 10, pmiRate: 0.5 });
+    expect(result.pmiAutoEndMonth).toBe(181);
+  });
+
+  it('HOA is outside PITI but inside the monthly total', () => {
+    const result = calculateMortgage({ ...base, downPayment: 70000, hoa: 250 });
+    expect(result.pitiPayment).toBe(2169.79);
+    expect(result.monthlyHoa).toBe(250);
+    expect(result.monthlyPayment).toBe(2419.79);
+  });
+
+  it('extra $200/mo saves interest and 87 months on the default loan', () => {
+    const result = calculateMortgage({ ...base, downPayment: 70000, extraMonthly: 200 });
+    expect(result.payoffMonths).toBe(273);
+    expect(result.monthsSavedByExtra).toBe(87);
+    expect(result.interestSavedByExtra).toBe(101283.54);
+  });
+
+  it('biweekly adds 1/12 of the payment each month (290 months)', () => {
+    const result = calculateMortgage({ ...base, downPayment: 70000, biweekly: true });
+    expect(result.payoffMonths).toBe(290);
+  });
+
+  it('cost of borrowing is interest plus mortgage insurance', () => {
+    const result = calculateMortgage({ ...base, pmiRate: 0.5 });
+    expect(result.costOfBorrowing).toBeCloseTo(result.totalInterest + result.mortgageInsuranceTotal, 2);
+  });
+
+  it('no loan needed when the down payment equals the price', () => {
+    const result = calculateMortgage({ ...base, downPayment: 350000 });
+    expect(result.monthlyPrincipalInterest).toBe(0);
+    expect(result.schedule).toHaveLength(0);
+    expect(result.monthlyPayment).toBe(400);
+    expect(Number.isNaN(result.totalPayment)).toBe(false);
+  });
+});

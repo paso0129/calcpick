@@ -3,7 +3,7 @@ import { SITE_URL } from '@/lib/constants';
 
 const TITLE = 'Mortgage Calculator - Taxes, Insurance, PMI';
 const DESCRIPTION =
-  'Free mortgage calculator. Estimate monthly PITI payment including principal, interest, property tax, and homeowners insurance. Compare 15-year vs 30-year terms.';
+  'Free mortgage calculator with PMI, HOA, taxes, and insurance. See your full monthly PITI payment, when PMI ends, and how extra or biweekly payments shorten your loan.';
 const CANONICAL = `${SITE_URL}/calculator/mortgage`;
 
 export const metadata: Metadata = {
