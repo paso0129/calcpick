@@ -1,13 +1,7 @@
+import { ResultItem } from '@/types/calculator';
 import { MortgageResult } from '@/lib/calculators/mortgage';
 import { formatCurrency } from '@/lib/format';
 import { monthWithYear, termSubtext } from '@/lib/loan-text';
-
-export interface ResultItem {
-  label: string;
-  value: string;
-  highlight?: boolean;
-  subtext?: string;
-}
 
 export interface MortgageResultVisibility {
   /** Show the PMI / MIP cell (decided by option choice, not by a transient 0). */

@@ -119,3 +119,96 @@ describe('calculateAutoLoan', () => {
     expect(last.balance).toBe(0);
   });
 });
+
+describe('calculateAutoLoan taxes, fees, rebate, trade-in payoff', () => {
+  const example = {
+    vehiclePrice: 35000,
+    downPayment: 3000,
+    tradeInValue: 8000,
+    loanTerm: 60,
+    interestRate: 6.5,
+    salesTaxRate: 7,
+    amountOwed: 10000,
+    rebate: 1000,
+    taxBeforeRebate: true,
+    taxableFees: 200,
+    nonTaxableFees: 400,
+  };
+
+  it('trade-in lowers the taxable price (design 6.2 row 1)', () => {
+    const r = calculateAutoLoan({ ...example, tradeInReducesTax: true });
+    expect(r.taxableAmount).toBe(27200);
+    expect(r.salesTax).toBe(1904);
+    expect(r.outTheDoor).toBe(36504);
+    expect(r.amountFinanced).toBe(35504);
+    expect(r.monthlyPayment).toBe(694.68);
+    expect(r.totalInterest).toBe(6176.57);
+  });
+
+  it('trade-in does not lower the taxable price (design 6.2 row 2)', () => {
+    const r = calculateAutoLoan({ ...example, tradeInReducesTax: false });
+    expect(r.taxableAmount).toBe(35200);
+    expect(r.salesTax).toBe(2464);
+    expect(r.outTheDoor).toBe(37064);
+    expect(r.amountFinanced).toBe(36064);
+    expect(r.monthlyPayment).toBe(705.63);
+    expect(r.totalInterest).toBe(6274.07);
+  });
+
+  it('reports negative equity when more is owed than the trade-in is worth', () => {
+    const r = calculateAutoLoan({ ...example, tradeInReducesTax: true });
+    expect(r.netTradeIn).toBe(-2000);
+    expect(r.negativeEquity).toBe(2000);
+  });
+
+  it('rebate taken before tax lowers the taxable amount', () => {
+    const r = calculateAutoLoan({ ...example, tradeInReducesTax: true, taxBeforeRebate: false });
+    expect(r.taxableAmount).toBe(26200);
+    expect(r.salesTax).toBe(1834);
+  });
+
+  it('only taxable fees are taxed', () => {
+    const base = { vehiclePrice: 20000, downPayment: 0, tradeInValue: 0, loanTerm: 36, interestRate: 0, salesTaxRate: 10 };
+    const taxable = calculateAutoLoan({ ...base, taxableFees: 500 });
+    const nonTaxable = calculateAutoLoan({ ...base, nonTaxableFees: 500 });
+    expect(taxable.salesTax).toBe(2050);
+    expect(nonTaxable.salesTax).toBe(2000);
+    expect(taxable.fees).toBe(500);
+    expect(nonTaxable.outTheDoor).toBe(22500);
+  });
+
+  it('blank tax rate means no tax, but fees still count', () => {
+    const r = calculateAutoLoan({
+      vehiclePrice: 20000, downPayment: 0, tradeInValue: 0, loanTerm: 36, interestRate: 0,
+      salesTaxRate: null, taxableFees: 300,
+    });
+    expect(r.salesTax).toBe(0);
+    expect(r.outTheDoor).toBe(20300);
+  });
+
+  it('trade-in bigger than price + taxable fees gives zero taxable amount, never negative tax', () => {
+    const r = calculateAutoLoan({
+      vehiclePrice: 10000, downPayment: 0, tradeInValue: 12000, loanTerm: 36, interestRate: 5,
+      salesTaxRate: 7, taxableFees: 100,
+    });
+    expect(r.taxableAmount).toBe(0);
+    expect(r.salesTax).toBe(0);
+  });
+
+  it('no loan needed when the amount financed is zero or less', () => {
+    const r = calculateAutoLoan({ vehiclePrice: 10000, downPayment: 6000, tradeInValue: 6000, loanTerm: 60, interestRate: 5 });
+    expect(r.noLoanNeeded).toBe(true);
+    expect(r.amountFinanced).toBe(-2000);
+    expect(r.monthlyPayment).toBe(0);
+    expect(r.schedule).toHaveLength(0);
+    expect(r.totalInterest).toBe(0);
+  });
+
+  it('all options at default keep the current result ($30,000, 5.5%, 60 months)', () => {
+    const r = calculateAutoLoan({ vehiclePrice: 35000, downPayment: 5000, tradeInValue: 0, loanTerm: 60, interestRate: 5.5 });
+    expect(r.amountFinanced).toBe(30000);
+    expect(r.monthlyPayment).toBe(573.03);
+    expect(r.outTheDoor).toBe(35000);
+    expect(r.costOfBorrowing).toBe(r.totalInterest);
+  });
+});

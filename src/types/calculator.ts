@@ -66,3 +66,11 @@ export interface CalculatorMeta {
   icon: string;
   category: string;
 }
+
+/** One cell in ResultCard. */
+export interface ResultItem {
+  label: string;
+  value: string;
+  highlight?: boolean;
+  subtext?: string;
+}

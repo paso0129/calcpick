@@ -3,7 +3,7 @@ import { SITE_URL } from '@/lib/constants';
 
 const TITLE = 'Car Payment Calculator with Trade-In';
 const DESCRIPTION =
-  'Free car payment calculator. Estimate monthly auto loan payment with down payment, trade-in value, and interest rate. Instant results for new or used cars, no signup.';
+  'Free car payment calculator with sales tax, fees, rebates, and trade-in. See your out-the-door price, amount financed, and monthly auto loan payment, even if you still owe on your trade-in.';
 const CANONICAL = `${SITE_URL}/calculator/auto-loan`;
 
 export const metadata: Metadata = {
