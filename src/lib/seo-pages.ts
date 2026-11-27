@@ -38,7 +38,7 @@ export const PAGE_LAST_MODIFIED: Readonly<Record<string, string>> = {
   '/calculator/unit-converter': '2026-11-26',
   '/calculator/mortgage': '2026-11-27',
   '/calculator/auto-loan': '2026-11-27',
-  '/calculator/personal-loan': '2026-06-30',
+  '/calculator/personal-loan': '2026-11-27',
   '/calculator/student-loan': '2026-06-30',
   '/calculator/compound-interest': '2026-06-30',
   '/calculator/debt-payoff': '2026-06-30',

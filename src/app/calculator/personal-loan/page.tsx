@@ -2,7 +2,10 @@
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import NumberInput from '@/components/calculator/NumberInput';
-import ResultCard from '@/components/calculator/ResultCard';
+import BalancedResultCard from '@/components/calculator/BalancedResultCard';
+import AdvancedOptions from '@/components/calculator/AdvancedOptions';
+import ComparisonPanel from '@/components/calculator/ComparisonPanel';
+import Notice from '@/components/calculator/Notice';
 import AmortizationTable from '@/components/calculator/AmortizationTable';
 import PaymentChart from '@/components/calculator/PaymentChart';
 import CalculatorForm from '@/components/calculator/CalculatorForm';
@@ -16,41 +19,25 @@ import { formatCurrency } from '@/lib/format';
 import { SITE_URL } from '@/lib/constants';
 import { buildShareUrl, getParamNumber } from '@/lib/share';
 import { trackCalculatorUse } from '@/lib/analytics';
+import { useStickyFlag } from '@/lib/use-sticky-flag';
+import {
+  DEFAULT_PERSONAL_LOAN_OPTIONS,
+  feeMax,
+  hasCustomPersonalLoanOptions,
+  parsePersonalLoanOptions,
+  personalLoanOptionsParams,
+  personalLoanOptionsSummary,
+} from '@/lib/calculators/personal-loan-options';
+import PersonalLoanOptions from './PersonalLoanOptions';
+import PersonalLoanGuide from './PersonalLoanGuide';
+import { buildPersonalLoanResultItems } from './results';
+import { FAQ_DATA } from './faq';
 
-const TERM_OPTIONS = [12, 24, 36, 48, 60];
+const TERM_OPTIONS = [12, 24, 36, 48, 60, 72, 84];
+const APR_NOTE =
+  'Estimated APR. Assumes monthly payments and that the origination fee is the only finance charge besides interest.';
 
-const FAQ_DATA = [
-  {
-    question: 'How is the monthly payment on a personal loan calculated?',
-    answer:
-      'The monthly payment is calculated using the standard amortization formula: M = P * [r(1+r)^n] / [(1+r)^n - 1], where P is the loan principal, r is the monthly interest rate (annual rate divided by 12), and n is the total number of monthly payments. This formula ensures each payment covers both interest and principal so the loan is fully repaid by the end of the term.',
-  },
-  {
-    question: 'What is the difference between APR and interest rate?',
-    answer:
-      'The interest rate is the cost of borrowing the principal, expressed as a percentage. APR (annual percentage rate) includes the interest rate plus origination fees and other lender charges spread across the loan term. APR is always equal to or higher than the interest rate and gives a more accurate picture of the true cost. When comparing personal loan offers, always compare APR, not just the interest rate.',
-  },
-  {
-    question: 'How much will a $50,000 personal loan cost per month?',
-    answer:
-      'A $50,000 personal loan at 10% APR for 60 months costs about $1,062 per month, with total interest of roughly $13,742. At 7% APR over 60 months it drops to about $990/month with $9,400 in interest. Use the calculator above to model exact payments for your rate and term — even a 1-2% rate difference adds up to thousands over the life of the loan.',
-  },
-  {
-    question: 'What factors affect personal loan interest rates?',
-    answer:
-      'Several factors influence your rate: credit score (higher scores get lower rates), debt-to-income ratio, loan amount, loan term, employment history, and whether you apply with a co-signer. Rates typically range from about 6% for excellent credit to 36% for poor credit. Shopping around and comparing offers from multiple lenders can help you secure a better rate.',
-  },
-  {
-    question: 'Should I choose a shorter or longer loan term?',
-    answer:
-      'A shorter term means higher monthly payments but significantly less total interest paid. A longer term lowers your monthly payment but increases the total cost of the loan. For example, a $15,000 loan at 8.5% costs about $1,364 in interest over 24 months versus $3,465 over 60 months. Choose a term that balances affordable payments with minimizing total interest.',
-  },
-  {
-    question: 'What is an unsecured personal loan?',
-    answer:
-      'An unsecured personal loan does not require collateral such as a house or car. Approval and rate depend entirely on your creditworthiness — credit score, income, and existing debt. Most personal loans from banks, credit unions, and online lenders are unsecured. Because the lender has no asset to seize on default, rates are higher than secured loans like mortgages or auto loans.',
-  },
-];
+
 
 const breadcrumbItems = [
   { label: 'Home', href: '/' },
@@ -79,6 +66,8 @@ export default function PersonalLoanCalculator() {
   const [loanAmount, setLoanAmount] = useState(15000);
   const [loanTerm, setLoanTerm] = useState(36);
   const [interestRate, setInterestRate] = useState(8.5);
+  const [options, setOptions] = useState(DEFAULT_PERSONAL_LOAN_OPTIONS);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [tracked, setTracked] = useState(false);
 
   useEffect(() => {
@@ -89,16 +78,36 @@ export default function PersonalLoanCalculator() {
     if (la !== null) setLoanAmount(la);
     if (lt !== null) setLoanTerm(lt);
     if (ir !== null) setInterestRate(ir);
+    const parsedOptions = parsePersonalLoanOptions(params);
+    setOptions(parsedOptions);
+    if (hasCustomPersonalLoanOptions(parsedOptions)) setOptionsOpen(true);
   }, []);
 
   const getShareUrl = useCallback(
-    () => buildShareUrl('/calculator/personal-loan', { la: loanAmount, lt: loanTerm, ir: interestRate }),
-    [loanAmount, loanTerm, interestRate]
+    () => buildShareUrl('/calculator/personal-loan', {
+      la: loanAmount, lt: loanTerm, ir: interestRate, ...personalLoanOptionsParams(options),
+    }),
+    [loanAmount, loanTerm, interestRate, options]
+  );
+
+  const effectiveOptions = useMemo(
+    () => ({ ...options, feeValue: Math.min(options.feeValue, feeMax(options.feeUnit, loanAmount)) }),
+    [options, loanAmount]
   );
 
   const result = useMemo(
-    () => calculatePersonalLoan({ loanAmount, loanTerm, interestRate }),
-    [loanAmount, loanTerm, interestRate]
+    () => calculatePersonalLoan({ loanAmount, loanTerm, interestRate, ...effectiveOptions }),
+    [loanAmount, loanTerm, interestRate, effectiveOptions]
+  );
+
+  const levelResult = useMemo(
+    () => calculatePersonalLoan({ loanAmount, loanTerm, interestRate, ...effectiveOptions, method: 'levelPayment', extraMonthly: 0 }),
+    [loanAmount, loanTerm, interestRate, effectiveOptions]
+  );
+
+  const fixedResult = useMemo(
+    () => calculatePersonalLoan({ loanAmount, loanTerm, interestRate, ...effectiveOptions, method: 'fixedPrincipal', extraMonthly: 0 }),
+    [loanAmount, loanTerm, interestRate, effectiveOptions]
   );
 
   useEffect(() => {
@@ -109,27 +118,17 @@ export default function PersonalLoanCalculator() {
     }
   }, [result.monthlyPayment, tracked]);
 
-  const resultItems = [
-    {
-      label: 'Monthly Payment',
-      value: formatCurrency(result.monthlyPayment),
-      highlight: true,
-      subtext: `${loanTerm}mo / ${interestRate}% APR`,
-    },
-    {
-      label: 'Total Interest',
-      value: formatCurrency(result.totalInterest),
-      subtext: `${((result.totalInterest / loanAmount) * 100).toFixed(1)}% of loan`,
-    },
-    {
-      label: 'Total Cost',
-      value: formatCurrency(result.totalPayment),
-    },
-    {
-      label: 'APR',
-      value: `${interestRate.toFixed(2)}%`,
-    },
-  ];
+  const showFee = useStickyFlag(effectiveOptions.feeValue > 0, !optionsOpen);
+  const isFixed = options.method === 'fixedPrincipal';
+  const resultItems = buildPersonalLoanResultItems(result, {
+    loanTerm,
+    interestRate,
+    method: options.method,
+    showFee,
+    feeDeducted: options.feeMode === 'deducted',
+  });
+  const noExtraResult = isFixed ? fixedResult : levelResult;
+  const lowerInterestIndex = fixedResult.totalInterest < levelResult.totalInterest ? 1 : 0;
 
   return (
     <>
@@ -208,7 +207,7 @@ export default function PersonalLoanCalculator() {
 
               {/* Interest Rate */}
               <NumberInput
-                label="Interest Rate (APR)"
+                label="Interest Rate"
                 value={interestRate}
                 onChange={setInterestRate}
                 min={1}
@@ -217,10 +216,36 @@ export default function PersonalLoanCalculator() {
                 suffix="%"
                 showSlider
               />
+
+              <AdvancedOptions open={optionsOpen} onToggle={setOptionsOpen} summary={personalLoanOptionsSummary(options)}>
+                <PersonalLoanOptions options={options} onChange={setOptions} loanAmount={loanAmount} />
+              </AdvancedOptions>
             </CalculatorForm>
 
             {/* Results */}
-            <ResultCard title="Loan Summary" items={resultItems} />
+            <BalancedResultCard title="Loan Summary" items={resultItems} />
+            {showFee && <Notice kind="status">{APR_NOTE}</Notice>}
+            {result.payoffMonths < loanTerm && (
+              <Notice kind="status">
+                Extra payments save {formatCurrency(noExtraResult.totalInterest - result.totalInterest)} in
+                interest and {loanTerm - result.payoffMonths} months.
+              </Notice>
+            )}
+            {isFixed && (
+              <ComparisonPanel
+                title="Level Payment vs Fixed Principal"
+                headers={['Level payment', 'Fixed principal']}
+                items={[
+                  { label: 'First payment', values: [formatCurrency(levelResult.firstPayment), formatCurrency(fixedResult.firstPayment)] },
+                  { label: 'Last payment', values: [formatCurrency(levelResult.lastPayment), formatCurrency(fixedResult.lastPayment)] },
+                  {
+                    label: 'Total interest',
+                    values: [formatCurrency(levelResult.totalInterest), formatCurrency(fixedResult.totalInterest)],
+                    highlight: lowerInterestIndex,
+                  },
+                ]}
+              />
+            )}
           </div>
 
           {/* Right Column: Sidebar Ad */}
@@ -234,7 +259,7 @@ export default function PersonalLoanCalculator() {
         {/* Charts */}
         <div className="mb-8">
           <PaymentChart
-            principal={loanAmount}
+            principal={result.principal}
             totalInterest={result.totalInterest}
             schedule={result.schedule}
             type="both"
@@ -285,6 +310,8 @@ export default function PersonalLoanCalculator() {
             </div>
           </div>
         </section>
+
+        <PersonalLoanGuide />
 
         {/* Rate Estimator + Reference Table */}
         <section className="max-w-4xl mx-auto mb-12">

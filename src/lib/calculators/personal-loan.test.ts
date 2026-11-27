@@ -96,3 +96,88 @@ describe('calculatePersonalLoan', () => {
     expect(last.balance).toBe(0);
   });
 });
+
+describe('calculatePersonalLoan origination fee, APR, method, extra', () => {
+  const base = { loanAmount: 15000, loanTerm: 36, interestRate: 8.5 };
+  const apr2 = (n: number) => Number(n.toFixed(2));
+
+  it('no fee: APR equals the interest rate', () => {
+    const r = calculatePersonalLoan(base);
+    expect(r.monthlyPayment).toBe(473.51);
+    expect(r.totalInterest).toBe(2046.5);
+    expect(r.cashReceived).toBe(15000);
+    expect(apr2(r.apr)).toBe(8.5);
+    expect(r.fee).toBe(0);
+  });
+
+  it('5% fee deducted: receive $14,250, APR 12.03%', () => {
+    const r = calculatePersonalLoan({ ...base, feeValue: 5, feeUnit: 'percent', feeMode: 'deducted' });
+    expect(r.fee).toBe(750);
+    expect(r.monthlyPayment).toBe(473.51);
+    expect(r.cashReceived).toBe(14250);
+    expect(apr2(r.apr)).toBe(12.03);
+    expect(r.totalPayment).toBe(17046.5);
+    expect(r.costOfBorrowing).toBe(2796.5);
+  });
+
+  it('5% fee added: payment $497.19, APR 11.86%', () => {
+    const r = calculatePersonalLoan({ ...base, feeValue: 5, feeUnit: 'percent', feeMode: 'added' });
+    expect(r.principal).toBe(15750);
+    expect(r.monthlyPayment).toBe(497.19);
+    expect(r.totalInterest).toBe(2148.79);
+    expect(r.cashReceived).toBe(15000);
+    expect(apr2(r.apr)).toBe(11.86);
+  });
+
+  it('fixed principal: first $522.92, last $419.50, interest $1,965.60', () => {
+    const r = calculatePersonalLoan({ ...base, method: 'fixedPrincipal' });
+    expect(r.firstPayment).toBe(522.92);
+    expect(r.lastPayment).toBe(419.5);
+    expect(r.totalInterest).toBe(1965.6);
+    expect(apr2(r.apr)).toBe(8.5);
+  });
+
+  it('12 months, 15% fee: APR 40.28% deducted, 35.68% added', () => {
+    const deducted = calculatePersonalLoan({ ...base, loanTerm: 12, feeValue: 15, feeUnit: 'percent', feeMode: 'deducted' });
+    const added = calculatePersonalLoan({ ...base, loanTerm: 12, feeValue: 15, feeUnit: 'percent', feeMode: 'added' });
+    expect(deducted.monthlyPayment).toBe(1308.3);
+    expect(deducted.cashReceived).toBe(12750);
+    expect(apr2(deducted.apr)).toBe(40.28);
+    expect(added.monthlyPayment).toBe(1504.54);
+    expect(apr2(added.apr)).toBe(35.68);
+  });
+
+  it('dollar fee is used as-is', () => {
+    const r = calculatePersonalLoan({ ...base, feeValue: 300, feeUnit: 'dollar', feeMode: 'deducted' });
+    expect(r.fee).toBe(300);
+    expect(r.cashReceived).toBe(14700);
+  });
+
+  it('0% rate with a fee still gives APR > 0', () => {
+    const r = calculatePersonalLoan({ ...base, interestRate: 0, feeValue: 3, feeUnit: 'percent' });
+    expect(r.apr).toBeGreaterThan(0);
+  });
+
+  it('0% rate, no fee: APR 0', () => {
+    expect(calculatePersonalLoan({ ...base, interestRate: 0 }).apr).toBe(0);
+  });
+
+  it('Total repaid − cash received = cost of borrowing in both fee modes', () => {
+    (['deducted', 'added'] as const).forEach((feeMode) => {
+      const r = calculatePersonalLoan({ ...base, feeValue: 4, feeUnit: 'percent', feeMode });
+      expect(Math.round((r.totalPayment - r.cashReceived) * 100)).toBe(Math.round(r.costOfBorrowing * 100));
+    });
+  });
+
+  it('extra payments shorten the loan but do not change APR', () => {
+    const plain = calculatePersonalLoan({ ...base, feeValue: 5, feeUnit: 'percent' });
+    const extra = calculatePersonalLoan({ ...base, feeValue: 5, feeUnit: 'percent', extraMonthly: 200 });
+    expect(extra.payoffMonths).toBeLessThan(36);
+    expect(extra.totalInterest).toBeLessThan(plain.totalInterest);
+    expect(apr2(extra.apr)).toBe(apr2(plain.apr));
+  });
+
+  it('84-month term gives 84 schedule rows', () => {
+    expect(calculatePersonalLoan({ ...base, loanTerm: 84 }).schedule).toHaveLength(84);
+  });
+});
