@@ -23,3 +23,34 @@ describe('debtsFromShare', () => {
     ]);
   });
 });
+
+describe('debt limits shared by the inputs and share URLs', () => {
+  it('clampDebtField uses the same limits as share URLs', async () => {
+    const { clampDebtField, DEBT_RANGES } = await import('./share-debts');
+    expect(clampDebtField('balance', 20_000_000)).toBe(DEBT_RANGES.balance.max);
+    expect(clampDebtField('minPayment', 2_000_000)).toBe(DEBT_RANGES.minPayment.max);
+    expect(clampDebtField('rate', 150)).toBe(100);
+    expect(clampDebtField('balance', -1)).toBe(0);
+    expect(clampDebtField('balance', 12_345)).toBe(12_345);
+  });
+
+  it('a value typed into the input survives a share round trip unchanged', async () => {
+    const { clampDebtField } = await import('./share-debts');
+    const typed = clampDebtField('balance', 20_000_000);
+    expect(debtsFromShare([{ n: 'Big', b: typed, r: 5, m: 100 }])[0].balance).toBe(typed);
+  });
+
+  it('share URLs keep at most MAX_DEBTS debts', async () => {
+    const { MAX_DEBTS } = await import('./share-debts');
+    const many = Array.from({ length: MAX_DEBTS + 5 }, (_, i) => ({ n: `D${i}`, b: 100, r: 5, m: 10 }));
+    const loaded = debtsFromShare(many);
+    expect(loaded).toHaveLength(MAX_DEBTS);
+    expect(loaded[MAX_DEBTS - 1].name).toBe(`D${MAX_DEBTS - 1}`);
+  });
+
+  it('canAddDebt stops at MAX_DEBTS', async () => {
+    const { canAddDebt, MAX_DEBTS } = await import('./share-debts');
+    expect(canAddDebt(MAX_DEBTS - 1)).toBe(true);
+    expect(canAddDebt(MAX_DEBTS)).toBe(false);
+  });
+});

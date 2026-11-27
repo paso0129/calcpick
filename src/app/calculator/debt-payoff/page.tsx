@@ -6,7 +6,7 @@ import NoticeRegion from '@/components/calculator/NoticeRegion';
 import { unpaidDebtMessage } from './unpaid-message';
 import { buildComparisonItems, buildDebtResultItems, comparisonFootnote } from './results';
 import { clampToRange } from '@/lib/calculators/option-params';
-import { DEBT_RANGES, debtsFromShare } from './share-debts';
+import { DEBT_RANGES, MAX_DEBTS, canAddDebt, clampDebtField, debtsFromShare } from './share-debts';
 import ComparisonPanel from '@/components/calculator/ComparisonPanel';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
@@ -150,10 +150,9 @@ export default function DebtPayoffCalculatorPage() {
   };
 
   const addDebt = () => {
-    setDebts((prev) => [
-      ...prev,
-      { id: String(nextId++), name: '', balance: 0, rate: 0, minPayment: 0 },
-    ]);
+    setDebts((prev) => (canAddDebt(prev.length)
+      ? [...prev, { id: String(nextId++), name: '', balance: 0, rate: 0, minPayment: 0 }]
+      : prev));
   };
 
   // Build chart data: total remaining balance per month for both strategies
@@ -288,8 +287,9 @@ export default function DebtPayoffCalculatorPage() {
                       <input
                         type="number"
                         value={debt.balance || ''}
+                        max={DEBT_RANGES.balance.max}
                         onChange={(e) =>
-                          updateDebt(debt.id, 'balance', parseFloat(e.target.value) || 0)
+                          updateDebt(debt.id, 'balance', clampDebtField('balance', parseFloat(e.target.value) || 0))
                         }
                         placeholder="0"
                         min={0}
@@ -306,11 +306,11 @@ export default function DebtPayoffCalculatorPage() {
                         type="number"
                         value={debt.rate || ''}
                         onChange={(e) =>
-                          updateDebt(debt.id, 'rate', parseFloat(e.target.value) || 0)
+                          updateDebt(debt.id, 'rate', clampDebtField('rate', parseFloat(e.target.value) || 0))
                         }
                         placeholder="0"
                         min={0}
-                        max={100}
+                        max={DEBT_RANGES.rate.max}
                         step={0.01}
                         className="w-full bg-dark-elevated border border-dark-border rounded-lg px-3 py-2 pr-7 text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-500"
                       />
@@ -326,8 +326,9 @@ export default function DebtPayoffCalculatorPage() {
                       <input
                         type="number"
                         value={debt.minPayment || ''}
+                        max={DEBT_RANGES.minPayment.max}
                         onChange={(e) =>
-                          updateDebt(debt.id, 'minPayment', parseFloat(e.target.value) || 0)
+                          updateDebt(debt.id, 'minPayment', clampDebtField('minPayment', parseFloat(e.target.value) || 0))
                         }
                         placeholder="0"
                         min={0}
@@ -343,12 +344,13 @@ export default function DebtPayoffCalculatorPage() {
           {/* Add Debt Button */}
           <button
             onClick={addDebt}
-            className="mt-4 w-full py-3 border-2 border-dashed border-dark-border rounded-lg text-text-secondary hover:text-accent-500 hover:border-accent-500/50 transition-colors text-sm font-medium flex items-center justify-center gap-2"
+            disabled={!canAddDebt(debts.length)}
+            className="mt-4 w-full py-3 border-2 border-dashed border-dark-border rounded-lg text-text-secondary hover:text-accent-500 hover:border-accent-500/50 transition-colors text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:text-text-secondary disabled:hover:border-dark-border"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
             </svg>
-            Add Debt
+            {canAddDebt(debts.length) ? 'Add Debt' : `Up to ${MAX_DEBTS} debts`}
           </button>
         </div>
 

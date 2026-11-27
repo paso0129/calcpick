@@ -1,6 +1,7 @@
 # 미국 금융 필수 요소 추가 설계 (기존 계산기 보강)
 
 - 작성일: 2026-11-27 (같은 날 리뷰 반영 개정. P2 7건과 P3 를 반영했다. 확정한 판단은 `[Claude 판단]` 으로 표시한다)
+- 구현 후 동기화: 2026-11-27. 구현 리뷰(1~4차)에서 바뀐 결정은 해당 절에 `[구현 리뷰]` 로 고쳤고, 17장에 한데 모았다.
 - 기준 브랜치: `seo/phase1-technical` (이 위에서 구현)
 - 성격: 설계만. 코드 변경 없음.
 - 범위: **기존 계산기에 요소를 더한다.** 새 계산기는 만들지 않는다(후보는 13장에만 적는다).
@@ -171,7 +172,7 @@ function ruleStatus(rule: Rule<unknown>, today: string): RuleStatus;
 - 접힌 상태 요약 한 줄을 `summary` 옆에 보여 준다. 예: `More options · FHA · HOA $250`. 요약은 `aria-describedby` 로 `summary` 에 잇는다.
 - 결과는 기존 `ResultCard` 를 쓴다. 값이 0 인 추가 항목 칸은 그리지 않는다. 입력 중에 칸이 생겼다 사라지며 레이아웃이 흔들리면 안 된다. 칸의 유무는 **옵션 선택**(대출 종류, 옵션에 값이 있는지)으로 정하고, 타이핑 중 잠깐 0 이 되는 것으로는 바꾸지 않는다. 칸 수가 홀수가 되면 마지막 칸이 두 열을 차지하게 한다.
 - 모바일에서 Mortgage 결과가 길어진다. `Loan Details` 박스는 모바일에서 접힌 `<details>` 로 시작한다. 데스크톱에서는 펼친다.
-- 경고·안내 줄: 계산을 막는 것(`No loan needed`, `never pay off`)은 `role="alert"`, 참고 정보(PMI 종료 시점, negative equity)는 `role="status"`.
+- 경고·안내 줄: 계산을 막는 것(`No loan needed`, 미상환)은 `role="alert"`, 상태 경고(누락 비용, negative equity)는 `role="status"`. `[구현 리뷰]` 안내 컨테이너 자체를 항상 마운트된 live region 으로 두고(사본 없음), key 는 알림 종류 id 다. live 로 읽는 것은 상태 경고뿐이다. 금액이 든 정보성 안내(절약액, PMI 종료 시점, DTI 등)는 화면에만 보인다(17.2).
 - 내역(가격 → 세금 → 수수료 → 대출액)은 기존 "Loan Details" 박스 자리에 둔다. Car Payment 와 Personal Loan 에는 같은 모양의 박스를 새로 둔다.
 - 방식 비교는 기존 `ComparisonPanel` 을 쓴다.
 - 선택 버튼 줄(15/30 Years 같은 것)은 페이지마다 인라인으로 반복된다. 새 옵션이 같은 모양을 4번 더 쓰므로 `SegmentedControl` 로 뽑는다. `role="radiogroup"` 과 `role="radio"`, `aria-checked`, 화살표 키 이동을 갖춘다. 기존 사용처는 이번에 바꾸지 않아도 된다.
@@ -268,7 +269,7 @@ pmiMonths      = min(autoEndMonth, payoffMonths)
 | HOA | |
 | Total Interest | subtext `{term}yr term` 또는 `paid off in {y}y {m}m` |
 | Cost of Borrowing | 총 이자 + 선취 MIP 또는 funding fee + MI 합(`pmiMonths` 또는 MIP 기간까지) |
-| Total Paid | Total repaid(상환표 합) + 세금·보험·HOA 의 `payoffMonths` 합 + MI 합 |
+| Total of Payments | Total repaid(상환표 합) + 세금·보험·HOA 의 `payoffMonths` 합 + MI 합. `[구현 리뷰]` 라벨을 `Total Paid` 에서 바꾸고 subtext `PITI[+ HOA] over the loan` |
 
 `Loan Details` 박스: Home Price, Down Payment(%), Base Loan, Upfront MIP 또는 VA Funding Fee(있을 때), Loan Amount, LTV.
 
@@ -361,12 +362,12 @@ Owed on trade-in       + $10,000.00
 Amount financed          $35,504.00
 ```
 
-negative equity 일 때 한 줄: `You owe $2,000.00 more than your trade-in is worth. That amount is added to the new loan.`
+negative equity 일 때 한 줄: `You owe more on your trade-in than it is worth. The difference is added to the new loan (see Price Breakdown).` `[구현 리뷰]` 금액을 넣지 않은 고정 문구다. 이 줄은 live 경고라서, 금액이 들어 있으면 입력할 때마다 다시 읽힌다(key 가 고정이어도 aria-live 의 글자 변경은 읽힌다). 금액은 `Price Breakdown` 의 Trade-in value·Owed on trade-in 줄에서 본다.
 
 합계(4.1 정의):
 - **Total Repaid** = 상환표 납입 합.
 - **Cost of Borrowing** = 총 이자. 이 계산기에는 대출 수수료가 없다.
-- 기존 `Total Cost`(`totalPayment + downPayment + tradeInValue`) 칸은 없앤다. 대신 `Price Breakdown` 아래에 한 줄을 둔다: `Total you pay for the car: out-the-door price + interest`. 잔존 대출이 있어도 이중 계산이 없다.
+- ~~기존 `Total Cost` 칸은 없앤다.~~ `[구현 리뷰]` **Total Cost** 칸을 다시 둔다. 정의는 out-the-door 가격 + 이자 = 계약금 + 트레이드인 순가치 + 대출 납입 합이다. 잔존 대출이 있어도 이중 계산이 없다. 기본값에서 $39,382.13(옛 화면 $39,382 와 이어짐). 이 정의를 본문에 한 줄 적고, `Price Breakdown` 아래에도 `Total cost (out-the-door price + interest)` 를 둔다.
 
 ### 6.5 경계값
 
@@ -504,7 +505,7 @@ APY 0% → nominal 0%. 연 1회 복리에서는 APY = nominal. 인플레이션 0
 
 ### 9.2 Debt Payoff
 
-- **추가**: 경고 하나. 어떤 부채의 `minPayment <= balance * rate / 12` 이고 extra 가 그 부채에 닿지 않으면 잔액이 줄지 않는다. 360개월 상한에 닿으면 `These payments never pay off {name}. Raise the payment.` 를 보여 준다.
+- **추가**: 경고 하나. 어떤 부채의 `minPayment <= balance * rate / 12` 이고 extra 가 그 부채에 닿지 않으면 잔액이 줄지 않는다. 360개월 상한에 닿으면 `These payments never pay off {name}. Raise the payment.` 를 보여 준다. `[구현 리뷰]` 이유를 둘로 나눴다(17.3).
 - 그 밖에는 바꾸지 않는다. avalanche/snowball 과 extra 가 이미 있다.
 
 ### 9.3 Sales Tax
@@ -596,7 +597,7 @@ APY 0% → nominal 0%. 연 1회 복리에서는 APY = nominal. 인플레이션 0
 | compound-interest | H3 `APY vs Interest Rate` | `What is the difference between APY and APR?` |
 | student-loan | — | 없음. 제도 전환 FAQ 는 원문 대조 뒤 후속 과제 |
 
-- 기존 FAQ 에서 고칠 문장: mortgage 의 "Conventional loans often require at least 5%, while FHA loans may accept as low as 3.5%" 는 미확인 값이다. 이번에 손대지 않는다. 미확인 목록에만 올린다.
+- 기존 FAQ 에서 고칠 문장: mortgage 의 "Conventional loans often require at least 5%, while FHA loans may accept as low as 3.5%" 는 미확인 값이다. `[구현 리뷰]` 공식 출처로 확인하지 못해 숫자를 빼고 일반 문장으로 바꿨다("The minimum down payment depends on the loan type, the lender, and your credit…").
 - auto-loan FAQ 의 "trade-in value reduces your taxable purchase price in most US states" 는 새 체크박스와 맞는다. 그대로 둔다.
 - 규칙 값을 본문에 적을 때는 데이터에서 읽는다. 본문에 숫자를 따로 쓰지 않는다. 값이 `usable` 이 아니면 그 문장을 그리지 않는다.
 - 본문에 `Rates checked {month year}` 와 출처 링크를 둔다. 금융 페이지의 신뢰 신호다.
@@ -766,3 +767,56 @@ APY 0% → nominal 0%. 연 1회 복리에서는 APY = nominal. 인플레이션 0
 - 본문·FAQ 의 영어 문장. 이 문서의 영어 문구는 방향을 보이는 초안이다.
 - 12.1 의 기대값 재계산(특히 개정에서 더한 값).
 - Graduated 플랜 결과에 `Estimate` 표시가 있는지 확인.
+
+## 17. 구현 리뷰에서 바뀐 결정 `[구현 리뷰]`
+
+구현 뒤 리뷰 1~4차(2026-11-27)에서 정한 것이다. 위 절과 다르면 이 장이 우선한다.
+
+### 17.1 합계 이름
+
+| 이름 | 뜻 | 쓰는 곳 |
+|---|---|---|
+| Total Repaid | 대출 상환표의 실제 납입 합(원리금, 추가 상환 포함) | Personal Loan, Car Payment, Student Loan(옛 `Total Cost` 라벨을 바꿈) |
+| Total Cost | 그 구매에 내는 돈 전부 = out-the-door 가격 + 이자 | Car Payment |
+| Total of Payments | 기간 중 낸 PITI(+ HOA) 합. 세금·보험·HOA·MI 는 `payoffMonths` 까지 | Mortgage |
+| Cost of Borrowing | 이자 + 수수료(+ MI). 원금 제외 | 그대로(4.1) |
+
+Personal Loan 원금균등 카드의 First/Last payment 는 예정 상환표 기준이다. 추가 상환 효과는 별도 안내로만 보인다.
+
+### 17.2 안내 줄과 live 범위
+
+- 안내 컨테이너(`NoticeRegion`)가 항상 마운트된 live region 이다. 숨긴 사본은 두지 않는다. `aria-atomic=false` 다.
+- key 는 알림 종류 id 다(`pmi-missing`, `no-loan`, `negative-equity`, 부채 id 등). 문구를 key 로 쓰지 않는다.
+- live 로 읽는 것: 상태 경고만이다(누락 비용, No loan needed, 미상환, negative equity). live 문구에는 금액을 넣지 않는다.
+- 화면에만 보이는 것: 금액이 든 정보성 안내다(추가 상환 절약액, APR 안내, PMI 종료 시점, FHA 추정, 컨포밍 한도, DTI).
+
+### 17.3 Debt Payoff 미상환 표시
+
+- 미상환 판정은 360개월 상한에서 잔액이 남은 부채다. 이유는 둘로 나눈다.
+  - `minimumBelowInterest`: 최소 납입 <= 첫 달 이자(정수 센트 비교).
+  - `notWithin30Years`: 그 밖이다.
+  - 각 이유마다 extra 를 넣었는지에 따라 문구를 따로 둔다.
+- 그 전략에 미상환이 있으면:
+  - Months to Payoff·Payoff Date·Debt-Free Date 를 `Not paid off` 로 보인다.
+  - Total Interest·Total Payment 는 숫자를 두고, 표 아래 각주로 "first 30 years (360 months)" 기준을 밝힌다. 요약 카드는 subtext 로 밝힌다.
+  - 체크와 절약액은 비교 불가로 처리한다.
+- 두 전략 값이 센트 단위로 같으면 어느 쪽에도 체크를 붙이지 않는다.
+- 백로그: 미상환 알림 문구에 부채 이름이 들어 있어서, 이름을 입력하는 동안 다시 읽힌다(고치지 않음).
+
+### 17.4 공유 URL 경계
+
+- `getParamNumber` 는 유한한 숫자만 받는다. Infinity·NaN·빈 값은 null 이다. 모든 계산기에 공통이다.
+- More options 키는 계산기별 범위 검사를 거친다(option-params). 범위를 벗어나면 기본값이다.
+- Debt Payoff 의 입력 칸과 공유 URL 은 같은 한도(`DEBT_RANGES`)를 쓴다.
+  - 잔액 0~10,000,000, 금리 0~100, 최소 납입 0~1,000,000, extra 0~2,000.
+  - 부채 개수는 최대 20개(`MAX_DEBTS`). Add Debt 도 20개에서 멈춘다.
+  - 공유 URL 의 숫자는 유한값으로 만든 뒤 같은 한도로 자른다. 객체가 아닌 항목도 안전하게 다룬다.
+- `toCents` 는 NaN 을 0 으로 바꾸지 않는다. 화면에서 드러나게 둔다.
+- 기본 입력(집값 등)이 URL 로 음수 같은 유한값을 받는 것은 원래 동작이다. 이번에 바꾸지 않았다.
+
+### 17.5 그 밖
+
+- Mortgage FAQ 의 계약금 숫자(5%·3.5%)를 뺐다(11.3).
+- 규칙 값은 `FHA MIP 미확인`(HUD 403)만 남았다. VA·CFPB·FHFA 2026/2027 은 원문으로 대조했다.
+- FHA 연 MIP 표의 15년 이하 행에는 LTV 78/90 구간을 둔다. 행 판정은 정수 센트 비교로 한다.
+
