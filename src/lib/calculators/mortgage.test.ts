@@ -38,8 +38,8 @@ describe('calculateMortgage', () => {
     const result = calculateMortgage(input);
 
     // Assert
-    expect(result.monthlyTax).toBeCloseTo(300, 2);
-    expect(result.monthlyInsurance).toBeCloseTo(100, 2);
+    expect(result.monthlyTax).toBe(300);
+    expect(result.monthlyInsurance).toBe(100);
     expect(result.monthlyPayment).toBeCloseTo(
       result.monthlyPrincipalInterest + 300 + 100,
       2,
@@ -66,7 +66,7 @@ describe('calculateMortgage', () => {
     expect(fifteen.totalInterest).toBeLessThan(thirty.totalInterest);
   });
 
-  it('totalInterest equals (monthlyPI * n) - principal', () => {
+  it('totalInterest equals the sum of schedule interest', () => {
     // Arrange
     const input = {
       homePrice: 250000,
@@ -79,13 +79,10 @@ describe('calculateMortgage', () => {
 
     // Act
     const result = calculateMortgage(input);
-    const principal = input.homePrice - input.downPayment;
+    const scheduleInterestCents = result.schedule.reduce((s, r) => s + Math.round(r.interest * 100), 0);
 
     // Assert
-    expect(result.totalInterest).toBeCloseTo(
-      result.monthlyPrincipalInterest * 180 - principal,
-      2,
-    );
+    expect(Math.round(result.totalInterest * 100)).toBe(scheduleInterestCents);
   });
 
   it('handles 0% interest rate without producing NaN', () => {
@@ -124,7 +121,7 @@ describe('calculateMortgage', () => {
     const lastRow = result.schedule[result.schedule.length - 1];
 
     // Assert
-    expect(Math.abs(lastRow.balance)).toBeLessThan(1);
+    expect(lastRow.balance).toBe(0);
   });
 
   it('handles large principal without overflow', () => {
@@ -144,5 +141,17 @@ describe('calculateMortgage', () => {
     // Assert
     expect(Number.isFinite(result.monthlyPrincipalInterest)).toBe(true);
     expect(result.monthlyPrincipalInterest).toBeGreaterThan(0);
+  });
+});
+
+describe('calculateMortgage cent rules', () => {
+  it('default example: $280,000 at 6.5% for 30 years', () => {
+    const result = calculateMortgage({
+      homePrice: 350000, downPayment: 70000, loanTerm: 30, interestRate: 6.5, propertyTax: 3600, homeInsurance: 1200,
+    });
+    expect(result.monthlyPrincipalInterest).toBe(1769.79);
+    expect(result.totalInterest).toBe(357125.12);
+    expect(result.monthlyPayment).toBe(2169.79);
+    expect(result.payoffMonths).toBe(360);
   });
 });

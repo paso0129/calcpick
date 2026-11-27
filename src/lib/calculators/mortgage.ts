@@ -1,4 +1,7 @@
-import { LoanResult, AmortizationRow } from '@/types/calculator';
+import { LoanResult } from '@/types/calculator';
+import { roundCents, toCents, toDollars } from '@/lib/money';
+import { amortize } from './amortization';
+import { toLoanResult } from './loan-summary';
 
 interface MortgageInput {
   homePrice: number;
@@ -14,48 +17,24 @@ export function calculateMortgage(input: MortgageInput): LoanResult & {
   monthlyTax: number;
   monthlyInsurance: number;
 } {
-  const principal = input.homePrice - input.downPayment;
-  const monthlyRate = input.interestRate / 100 / 12;
-  const numPayments = input.loanTerm * 12;
-  const monthlyTax = input.propertyTax / 12;
-  const monthlyInsurance = input.homeInsurance / 12;
-
-  let monthlyPI: number;
-  if (monthlyRate === 0) {
-    monthlyPI = principal / numPayments;
-  } else {
-    monthlyPI = principal * (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) /
-      (Math.pow(1 + monthlyRate, numPayments) - 1);
-  }
-
-  const monthlyPayment = monthlyPI + monthlyTax + monthlyInsurance;
-  const schedule: AmortizationRow[] = [];
-  let balance = principal;
-
-  for (let i = 1; i <= numPayments; i++) {
-    const interestPayment = balance * monthlyRate;
-    const principalPayment = monthlyPI - interestPayment;
-    balance = Math.max(0, balance - principalPayment);
-
-    schedule.push({
-      month: i,
-      payment: monthlyPI,
-      principal: principalPayment,
-      interest: interestPayment,
-      balance,
-    });
-  }
-
-  const totalPayment = monthlyPayment * numPayments;
-  const totalInterest = (monthlyPI * numPayments) - principal;
+  const out = amortize({
+    principalCents: toCents(input.homePrice - input.downPayment),
+    annualRatePercent: input.interestRate,
+    termMonths: input.loanTerm * 12,
+    method: 'levelPayment',
+    extraMonthlyCents: 0,
+  });
+  const loan = toLoanResult(out);
+  const monthlyTaxCents = roundCents(toCents(input.propertyTax) / 12);
+  const monthlyInsuranceCents = roundCents(toCents(input.homeInsurance) / 12);
+  const escrowTotalCents = (monthlyTaxCents + monthlyInsuranceCents) * out.payoffMonths;
 
   return {
-    monthlyPayment,
-    monthlyPrincipalInterest: monthlyPI,
-    monthlyTax,
-    monthlyInsurance,
-    totalPayment,
-    totalInterest,
-    schedule,
+    ...loan,
+    monthlyPayment: toDollars(out.scheduledPaymentCents + monthlyTaxCents + monthlyInsuranceCents),
+    monthlyPrincipalInterest: toDollars(out.scheduledPaymentCents),
+    monthlyTax: toDollars(monthlyTaxCents),
+    monthlyInsurance: toDollars(monthlyInsuranceCents),
+    totalPayment: toDollars(out.totalPaidCents + escrowTotalCents),
   };
 }

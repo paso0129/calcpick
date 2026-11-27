@@ -17,8 +17,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text'],
-      include: ['src/lib/calculators/**/*.ts'],
-      exclude: ['src/lib/calculators/**/*.test.ts'],
+      include: ['src/lib/calculators/**/*.ts', 'src/lib/money.ts', 'src/lib/rules/**/*.ts'],
+      exclude: ['src/**/*.test.ts'],
       thresholds: {
         lines: 70,
         functions: 70,

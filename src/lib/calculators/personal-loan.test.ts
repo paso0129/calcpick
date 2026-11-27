@@ -19,7 +19,7 @@ describe('calculatePersonalLoan', () => {
     expect(result.schedule).toHaveLength(36);
   });
 
-  it('schedule monthly payment equals the returned monthlyPayment', () => {
+  it('schedule payment equals monthlyPayment on every row except the last', () => {
     // Arrange
     const result = calculatePersonalLoan({
       loanAmount: 5000,
@@ -28,8 +28,9 @@ describe('calculatePersonalLoan', () => {
     });
 
     // Act / Assert
-    expect(result.schedule[0].payment).toBeCloseTo(result.monthlyPayment, 4);
-    expect(result.schedule[10].payment).toBeCloseTo(result.monthlyPayment, 4);
+    result.schedule.slice(0, -1).forEach((row) => {
+      expect(row.payment).toBe(result.monthlyPayment);
+    });
   });
 
   it('totalInterest equals totalPayment - loanAmount', () => {
@@ -92,6 +93,6 @@ describe('calculatePersonalLoan', () => {
     expect(Number.isFinite(result.monthlyPayment)).toBe(true);
     expect(result.monthlyPayment).toBeGreaterThan(0);
     const last = result.schedule[result.schedule.length - 1];
-    expect(Math.abs(last.balance)).toBeLessThan(1);
+    expect(last.balance).toBe(0);
   });
 });

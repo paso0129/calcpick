@@ -1,101 +1,80 @@
 import { StudentLoanResult, AmortizationRow } from '@/types/calculator';
+import { roundCents, toCents, toDollars } from '@/lib/money';
+import { amortize, levelPaymentCents, monthlyRateOf } from './amortization';
+
+type StudentLoanPlan = 'standard' | 'extended' | 'graduated';
 
 interface StudentLoanInput {
   loanAmount: number;
   interestRate: number; // annual %
-  plan: 'standard' | 'extended' | 'graduated';
+  plan: StudentLoanPlan;
 }
 
-function calculateStandardSchedule(principal: number, monthlyRate: number, numPayments: number): AmortizationRow[] {
-  let monthlyPayment: number;
-  if (monthlyRate === 0) {
-    monthlyPayment = principal / numPayments;
-  } else {
-    monthlyPayment = principal * (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) /
-      (Math.pow(1 + monthlyRate, numPayments) - 1);
-  }
+const PLAN_MONTHS: Record<StudentLoanPlan, number> = {
+  standard: 120,
+  extended: 300,
+  graduated: 120,
+};
 
+const PLAN_NAMES: Record<StudentLoanPlan, string> = {
+  standard: 'Standard (10 years)',
+  extended: 'Extended (25 years)',
+  graduated: 'Graduated (10 years)',
+};
+
+// Graduated approximation: start at 60% of the level payment, +20% every 2 years.
+const GRADUATED_START_FACTOR = 0.6;
+const GRADUATED_STEP_FACTOR = 0.2;
+const GRADUATED_STEP_MONTHS = 24;
+
+/** Graduated plan stays outside the shared core: its payment changes every 2 years. */
+function graduatedSchedule(principalCents: number, annualRatePercent: number): AmortizationRow[] {
+  const numPayments = PLAN_MONTHS.graduated;
+  const r = monthlyRateOf(annualRatePercent);
+  const basePayment = levelPaymentCents(principalCents, annualRatePercent, numPayments) * GRADUATED_START_FACTOR;
   const schedule: AmortizationRow[] = [];
-  let balance = principal;
+  let balance = principalCents;
 
-  for (let i = 1; i <= numPayments; i++) {
-    const interest = balance * monthlyRate;
-    const principalPmt = monthlyPayment - interest;
-    balance = Math.max(0, balance - principalPmt);
-    schedule.push({ month: i, payment: monthlyPayment, principal: principalPmt, interest, balance });
+  for (let month = 1; month <= numPayments && balance > 0; month++) {
+    const period = Math.floor((month - 1) / GRADUATED_STEP_MONTHS);
+    const interest = roundCents(balance * r);
+    const planned = roundCents(basePayment * (1 + period * GRADUATED_STEP_FACTOR));
+    const principalPaid = month === numPayments
+      ? balance
+      : Math.min(Math.max(0, planned - interest), balance);
+    balance -= principalPaid;
+    schedule.push({
+      month,
+      payment: toDollars(principalPaid + interest),
+      principal: toDollars(principalPaid),
+      interest: toDollars(interest),
+      balance: toDollars(balance),
+    });
   }
-
   return schedule;
 }
 
+function planSchedule(input: StudentLoanInput, principalCents: number): AmortizationRow[] {
+  if (input.plan === 'graduated') return graduatedSchedule(principalCents, input.interestRate);
+  return amortize({
+    principalCents,
+    annualRatePercent: input.interestRate,
+    termMonths: PLAN_MONTHS[input.plan],
+    method: 'levelPayment',
+    extraMonthlyCents: 0,
+  }).schedule;
+}
+
 export function calculateStudentLoan(input: StudentLoanInput): StudentLoanResult {
-  const principal = input.loanAmount;
-  const monthlyRate = input.interestRate / 100 / 12;
-
-  let numPayments: number;
-  let schedule: AmortizationRow[];
-
-  switch (input.plan) {
-    case 'standard':
-      numPayments = 120; // 10 years
-      schedule = calculateStandardSchedule(principal, monthlyRate, numPayments);
-      break;
-
-    case 'extended':
-      numPayments = 300; // 25 years
-      schedule = calculateStandardSchedule(principal, monthlyRate, numPayments);
-      break;
-
-    case 'graduated': {
-      numPayments = 120; // 10 years
-      schedule = [];
-      let balance = principal;
-      // Payments start low and increase every 2 years
-      const basePayment = monthlyRate === 0
-        ? principal / numPayments * 0.6
-        : principal * (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) /
-          (Math.pow(1 + monthlyRate, numPayments) - 1) * 0.6;
-
-      for (let i = 1; i <= numPayments; i++) {
-        const period = Math.floor((i - 1) / 24); // 2-year periods
-        const growthFactor = 1 + (period * 0.2);
-        let payment = basePayment * growthFactor;
-        const interest = balance * monthlyRate;
-
-        if (i === numPayments) {
-          payment = balance + interest;
-        }
-
-        const principalPmt = Math.min(payment - interest, balance);
-        balance = Math.max(0, balance - principalPmt);
-
-        schedule.push({
-          month: i,
-          payment: principalPmt + interest,
-          principal: principalPmt,
-          interest,
-          balance,
-        });
-      }
-      break;
-    }
-  }
-
-  const monthlyPayment = schedule[0]?.payment || 0;
-  const totalPayment = schedule.reduce((sum, row) => sum + row.payment, 0);
-  const totalInterest = totalPayment - principal;
-
-  const planNames: Record<string, string> = {
-    standard: 'Standard (10 years)',
-    extended: 'Extended (25 years)',
-    graduated: 'Graduated (10 years)',
-  };
+  const principalCents = toCents(input.loanAmount);
+  const schedule = planSchedule(input, principalCents);
+  const totalPaidCents = schedule.reduce((sum, row) => sum + toCents(row.payment), 0);
 
   return {
-    plan: planNames[input.plan],
-    monthlyPayment,
-    totalPayment,
-    totalInterest,
+    plan: PLAN_NAMES[input.plan],
+    monthlyPayment: schedule[0]?.payment ?? 0,
+    totalPayment: toDollars(totalPaidCents),
+    totalInterest: toDollars(totalPaidCents - principalCents),
     schedule,
   };
 }

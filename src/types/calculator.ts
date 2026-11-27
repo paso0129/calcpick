@@ -8,8 +8,12 @@ export interface AmortizationRow {
 
 export interface LoanResult {
   monthlyPayment: number;
+  /** Total repaid: sum of the actual payments in the schedule. */
   totalPayment: number;
   totalInterest: number;
+  /** Interest plus loan fees. Never includes principal. */
+  costOfBorrowing: number;
+  payoffMonths: number;
   schedule: AmortizationRow[];
 }
 

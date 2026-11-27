@@ -119,3 +119,12 @@ describe('compareStudentLoanPlans', () => {
     });
   });
 });
+
+describe('student loan cent rules', () => {
+  it('standard and graduated schedules end at exactly zero', () => {
+    (['standard', 'extended', 'graduated'] as const).forEach((plan) => {
+      const result = calculateStudentLoan({ loanAmount: 37_500, interestRate: 6.53, plan });
+      expect(result.schedule[result.schedule.length - 1].balance).toBe(0);
+    });
+  });
+});

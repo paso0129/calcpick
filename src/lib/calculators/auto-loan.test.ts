@@ -43,7 +43,7 @@ describe('calculateAutoLoan', () => {
     expect(withDown.monthlyPayment).toBeCloseTo(15000 / 36, 2);
   });
 
-  it('totalPayment equals monthlyPayment * loanTerm', () => {
+  it('totalPayment equals the sum of schedule payments', () => {
     // Arrange
     const input = {
       vehiclePrice: 28000,
@@ -57,7 +57,8 @@ describe('calculateAutoLoan', () => {
     const result = calculateAutoLoan(input);
 
     // Assert
-    expect(result.totalPayment).toBeCloseTo(result.monthlyPayment * 48, 2);
+    const scheduleCents = result.schedule.reduce((s, r) => s + Math.round(r.payment * 100), 0);
+    expect(Math.round(result.totalPayment * 100)).toBe(scheduleCents);
     expect(result.totalInterest).toBeCloseTo(
       result.totalPayment - (28000 - 4000),
       2,
@@ -115,6 +116,6 @@ describe('calculateAutoLoan', () => {
     const last = result.schedule[result.schedule.length - 1];
 
     // Assert
-    expect(Math.abs(last.balance)).toBeLessThan(1);
+    expect(last.balance).toBe(0);
   });
 });
