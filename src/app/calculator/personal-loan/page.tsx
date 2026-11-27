@@ -5,8 +5,7 @@ import NumberInput from '@/components/calculator/NumberInput';
 import BalancedResultCard from '@/components/calculator/BalancedResultCard';
 import AdvancedOptions from '@/components/calculator/AdvancedOptions';
 import ComparisonPanel from '@/components/calculator/ComparisonPanel';
-import Notice from '@/components/calculator/Notice';
-import LiveAnnouncer from '@/components/calculator/LiveAnnouncer';
+import NoticeRegion, { noticesFrom } from '@/components/calculator/NoticeRegion';
 import AmortizationTable from '@/components/calculator/AmortizationTable';
 import PaymentChart from '@/components/calculator/PaymentChart';
 import CalculatorForm from '@/components/calculator/CalculatorForm';
@@ -230,9 +229,10 @@ export default function PersonalLoanCalculator() {
             </CalculatorForm>
 
             {/* Results */}
-            <BalancedResultCard title="Loan Summary" items={resultItems} />
-            <LiveAnnouncer kind="status" messages={statusMessages} />
-            {statusMessages.map((message) => <Notice key={message} kind="status">{message}</Notice>)}
+            <div>
+              <BalancedResultCard title="Loan Summary" items={resultItems} />
+              <NoticeRegion kind="status" live spacing="above" notices={noticesFrom(statusMessages)} />
+            </div>
             {isFixed && (
               <ComparisonPanel
                 title="Level Payment vs Fixed Principal"

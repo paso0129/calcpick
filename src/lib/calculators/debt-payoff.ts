@@ -92,6 +92,7 @@ function unpaidDebts(sortedDebts: readonly DebtItem[], finalBalances: readonly n
   return sortedDebts
     .filter((_, i) => finalBalances[i] > PAID_OFF_THRESHOLD)
     .map((debt) => ({
+      id: debt.id,
       name: debt.name,
       reason: minimumBelowInterest(debt) ? 'minimumBelowInterest' : 'notWithin30Years',
     }));

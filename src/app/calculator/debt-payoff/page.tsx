@@ -2,9 +2,10 @@
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import ResultCard from '@/components/calculator/ResultCard';
-import Notice from '@/components/calculator/Notice';
-import LiveAnnouncer from '@/components/calculator/LiveAnnouncer';
+import NoticeRegion from '@/components/calculator/NoticeRegion';
 import { unpaidDebtMessage } from './unpaid-message';
+import { buildComparisonItems, buildDebtResultItems } from './results';
+import { finiteOrZero } from '@/lib/money';
 import ComparisonPanel from '@/components/calculator/ComparisonPanel';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
@@ -96,9 +97,9 @@ export default function DebtPayoffCalculatorPage() {
       const loaded = d.map((item, i) => ({
         id: String(i + 1),
         name: item.n || '',
-        balance: item.b || 0,
-        rate: item.r || 0,
-        minPayment: item.m || 0,
+        balance: finiteOrZero(item.b),
+        rate: finiteOrZero(item.r),
+        minPayment: finiteOrZero(item.m),
       }));
       setDebts(loaded);
       nextId = loaded.length + 1;
@@ -126,7 +127,10 @@ export default function DebtPayoffCalculatorPage() {
 
   const selectedResult = strategy === 'avalanche' ? avalancheResult : snowballResult;
   const otherResult = strategy === 'avalanche' ? snowballResult : avalancheResult;
-  const unpaidMessages = (selectedResult?.unpaidDebts ?? []).map(unpaidDebtMessage);
+  const unpaidNotices = (selectedResult?.unpaidDebts ?? []).map((debt) => ({
+    id: debt.id,
+    text: unpaidDebtMessage(debt, extraPayment > 0),
+  }));
 
   useEffect(() => {
     if (tracked) return;
@@ -194,77 +198,17 @@ export default function DebtPayoffCalculatorPage() {
   // Comparison items
   const comparisonItems = useMemo(() => {
     if (!avalancheResult || !snowballResult) return [];
-
-    const interestHighlight =
-      snowballResult.totalInterest <= avalancheResult.totalInterest ? 0 : 1;
-    const paymentHighlight =
-      snowballResult.totalPayment <= avalancheResult.totalPayment ? 0 : 1;
-    const monthsHighlight =
-      snowballResult.payoffMonths <= avalancheResult.payoffMonths ? 0 : 1;
-
-    return [
-      {
-        label: 'Total Interest',
-        values: [
-          formatCurrency(snowballResult.totalInterest),
-          formatCurrency(avalancheResult.totalInterest),
-        ],
-        highlight: interestHighlight,
-      },
-      {
-        label: 'Total Payment',
-        values: [
-          formatCurrency(snowballResult.totalPayment),
-          formatCurrency(avalancheResult.totalPayment),
-        ],
-        highlight: paymentHighlight,
-      },
-      {
-        label: 'Months to Payoff',
-        values: [
-          `${snowballResult.payoffMonths} months`,
-          `${avalancheResult.payoffMonths} months`,
-        ],
-        highlight: monthsHighlight,
-      },
-      {
-        label: 'Payoff Date',
-        values: [snowballResult.payoffDate, avalancheResult.payoffDate],
-        highlight: monthsHighlight,
-      },
-    ];
+    return buildComparisonItems(snowballResult, avalancheResult);
   }, [avalancheResult, snowballResult]);
 
   // Selected strategy result card items
   const resultItems = useMemo(() => {
     if (!selectedResult || !otherResult) return [];
-
-    const totalMinPayments = debts.reduce((sum, d) => sum + d.minPayment, 0);
-    const savings = Math.abs(otherResult.totalInterest - selectedResult.totalInterest);
-    const otherLabel = strategy === 'avalanche' ? 'snowball' : 'avalanche';
-
-    return [
-      {
-        label: 'Monthly Payment',
-        value: formatCurrency(totalMinPayments + extraPayment),
-        highlight: true,
-        subtext: `Min ${formatCurrency(totalMinPayments)} + ${formatCurrency(extraPayment)} extra`,
-      },
-      {
-        label: 'Debt-Free Date',
-        value: selectedResult.payoffDate,
-        subtext: `${selectedResult.payoffMonths} months`,
-      },
-      {
-        label: 'Total Interest',
-        value: formatCurrency(selectedResult.totalInterest),
-      },
-      {
-        label: `vs ${otherLabel}`,
-        value: savings > 0 ? formatCurrency(savings) : '$0.00',
-        subtext: savings > 0 ? 'saved' : 'Same cost',
-      },
-    ];
+    return buildDebtResultItems(selectedResult, otherResult, {
+      totalMinPayments: debts.reduce((sum, d) => sum + d.minPayment, 0),
+      extraPayment,
+      otherLabel: strategy === 'avalanche' ? 'snowball' : 'avalanche',
+    });
   }, [selectedResult, otherResult, debts, extraPayment, strategy]);
 
   return (
@@ -504,14 +448,7 @@ export default function DebtPayoffCalculatorPage() {
               />
             </div>
 
-            <LiveAnnouncer kind="alert" messages={unpaidMessages} />
-            {unpaidMessages.length > 0 && (
-              <div className="mb-6 space-y-2">
-                {unpaidMessages.map((message) => (
-                  <Notice key={message} kind="alert">{message}</Notice>
-                ))}
-              </div>
-            )}
+            <NoticeRegion kind="alert" live spacing="below" notices={unpaidNotices} />
 
             {/* Selected Strategy Result Card */}
             <div className="mb-8">

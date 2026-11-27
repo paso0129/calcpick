@@ -32,3 +32,21 @@ describe('toCents floating-point safety', () => {
     expect(toCents(1_234_567.89)).toBe(123_456_789);
   });
 });
+
+describe('toCents NaN and finiteOrZero', () => {
+  it('NaN stays NaN instead of becoming 0 cents', () => {
+    expect(toCents(Number.NaN)).toBeNaN();
+  });
+  it('-0 becomes 0', () => {
+    expect(Object.is(toCents(-0), 0)).toBe(true);
+    expect(Object.is(toCents(-0.001), 0)).toBe(true);
+  });
+  it('finiteOrZero accepts numeric strings and rejects junk', async () => {
+    const { finiteOrZero } = await import('./money');
+    expect(finiteOrZero(12.5)).toBe(12.5);
+    expect(finiteOrZero('300')).toBe(300);
+    expect(finiteOrZero('abc')).toBe(0);
+    expect(finiteOrZero(Number.POSITIVE_INFINITY)).toBe(0);
+    expect(finiteOrZero(undefined)).toBe(0);
+  });
+});

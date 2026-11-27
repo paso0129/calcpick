@@ -44,6 +44,7 @@ export interface DebtItem {
 }
 
 export interface UnpaidDebt {
+  id: string;
   name: string;
   /** minimumBelowInterest: minimum payment <= first month's interest. notWithin30Years: just too slow. */
   reason: 'minimumBelowInterest' | 'notWithin30Years';

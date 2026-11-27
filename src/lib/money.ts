@@ -12,10 +12,17 @@ export function roundCents(cents: number): number {
 // Trimming to 8 decimals first removes that noise without touching real fractions of a cent.
 const CENT_NOISE_DIGITS = 8;
 
-/** Dollars to whole cents, half away from zero. */
+/** Dollars to whole cents, half away from zero. NaN stays NaN so a bad input shows up. */
 export function toCents(dollars: number): number {
   const scaled = Number((Math.abs(dollars) * 100).toFixed(CENT_NOISE_DIGITS));
-  return Math.sign(dollars) * Math.round(scaled) || 0; // `|| 0` turns -0 into 0
+  const cents = Math.sign(dollars) * Math.round(scaled);
+  return Object.is(cents, -0) ? 0 : cents;
+}
+
+/** For untrusted values (share URLs): a finite number, otherwise 0. */
+export function finiteOrZero(value: unknown): number {
+  const n = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(n) ? n : 0;
 }
 
 export function toDollars(cents: number): number {

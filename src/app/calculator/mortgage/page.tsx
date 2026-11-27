@@ -28,7 +28,7 @@ import {
 import MortgageOptions from './MortgageOptions';
 import MortgageArticle from './MortgageArticle';
 import LoanDetails from './LoanDetails';
-import MortgageNotices from './MortgageNotices';
+import NoticeRegion, { noticesFrom } from '@/components/calculator/NoticeRegion';
 import { infoMessages, missingCostMessages } from './notice-messages';
 import { buildMortgageResultItems } from './results';
 import { FAQ_ITEMS } from './faq';
@@ -284,13 +284,17 @@ export default function MortgageCalculatorPage() {
 
           {/* Right column - Results + Sidebar Ad */}
           <div className="lg:col-span-7 space-y-6">
-            <MortgageNotices messages={missingCostMessages(missingCosts)} />
-
-            <BalancedResultCard title="Your Mortgage Summary" items={resultItems} />
-
-            <MortgageNotices
-              messages={infoMessages({ result, loanType, conforming, ratios, fhaTableUsable: ruleInputs.fhaTableUsable })}
-            />
+            <div>
+              {/* Missing costs change the total, so they are announced. Other notes are shown only. */}
+              <NoticeRegion kind="status" live spacing="below" notices={noticesFrom(missingCostMessages(missingCosts))} />
+              <BalancedResultCard title="Your Mortgage Summary" items={resultItems} />
+              <NoticeRegion
+                kind="status"
+                live={false}
+                spacing="above"
+                notices={noticesFrom(infoMessages({ result, loanType, conforming, ratios, fhaTableUsable: ruleInputs.fhaTableUsable }))}
+              />
+            </div>
 
             <AdSense slot="sidebar" variant="sidebar" format="auto" />
 

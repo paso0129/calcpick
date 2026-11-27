@@ -4,8 +4,7 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import NumberInput from '@/components/calculator/NumberInput';
 import ResultCard from '@/components/calculator/ResultCard';
 import AdvancedOptions from '@/components/calculator/AdvancedOptions';
-import Notice from '@/components/calculator/Notice';
-import LiveAnnouncer from '@/components/calculator/LiveAnnouncer';
+import NoticeRegion, { noticesFrom } from '@/components/calculator/NoticeRegion';
 import ComparisonPanel from '@/components/calculator/ComparisonPanel';
 import AmortizationTable from '@/components/calculator/AmortizationTable';
 import PaymentChart from '@/components/calculator/PaymentChart';
@@ -220,33 +219,34 @@ export default function StudentLoanCalculatorPage() {
 
           {/* Right: Result Card + AdSense */}
           <div className="lg:col-span-1 space-y-6">
-            <ResultCard
-              title="Your Results"
-              items={[
-                {
-                  label: 'Monthly Payment',
-                  value: formatCurrency(result.monthlyPayment),
-                  highlight: true,
-                  subtext: plan === 'graduated' ? 'Starting payment, estimate' : undefined,
-                },
-                {
-                  label: 'Total Interest',
-                  value: formatCurrency(result.totalInterest),
-                  subtext: extraMonthly > 0 ? termSubtext(PLAN_MONTHS[plan], result.payoffMonths) : undefined,
-                },
-                {
-                  label: 'Total Repaid',
-                  value: formatCurrency(result.totalPayment),
-                },
-                {
-                  label: 'Repayment Plan',
-                  value: result.plan,
-                },
-              ]}
-            />
+            <div>
+              <ResultCard
+                title="Your Results"
+                items={[
+                  {
+                    label: 'Monthly Payment',
+                    value: formatCurrency(result.monthlyPayment),
+                    highlight: true,
+                    subtext: plan === 'graduated' ? 'Starting payment, estimate' : undefined,
+                  },
+                  {
+                    label: 'Total Interest',
+                    value: formatCurrency(result.totalInterest),
+                    subtext: extraMonthly > 0 ? termSubtext(PLAN_MONTHS[plan], result.payoffMonths) : undefined,
+                  },
+                  {
+                    label: 'Total Repaid',
+                    value: formatCurrency(result.totalPayment),
+                  },
+                  {
+                    label: 'Repayment Plan',
+                    value: result.plan,
+                  },
+                ]}
+              />
 
-            <LiveAnnouncer kind="status" messages={savingsMessage ? [savingsMessage] : []} />
-            {savingsMessage && <Notice kind="status">{savingsMessage}</Notice>}
+              <NoticeRegion kind="status" live spacing="above" notices={noticesFrom(savingsMessage ? [savingsMessage] : [])} />
+            </div>
 
             <AdSense slot="sidebar" variant="sidebar" />
           </div>

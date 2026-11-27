@@ -109,12 +109,12 @@ describe('calculateDebtPayoff unpaid-debt warnings', () => {
   it('minimum payment equal to the monthly interest: balance never goes down', () => {
     const r = calculateDebtPayoff([card], 0, 'avalanche');
     expect(r.payoffMonths).toBe(360);
-    expect(r.unpaidDebts).toEqual([{ name: 'Store card', reason: 'minimumBelowInterest' }]);
+    expect(r.unpaidDebts).toEqual([{ id: '1', name: 'Store card', reason: 'minimumBelowInterest' }]);
   });
 
   it('minimum payment one cent above interest: not paid off within 30 years', () => {
     const r = calculateDebtPayoff([{ ...card, minPayment: 200.01 }], 0, 'avalanche');
-    expect(r.unpaidDebts).toEqual([{ name: 'Store card', reason: 'notWithin30Years' }]);
+    expect(r.unpaidDebts).toEqual([{ id: '1', name: 'Store card', reason: 'notWithin30Years' }]);
   });
 
   it('is empty when extra payment reaches the debt', () => {

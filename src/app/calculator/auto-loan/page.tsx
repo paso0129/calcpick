@@ -4,8 +4,7 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import NumberInput from '@/components/calculator/NumberInput';
 import BalancedResultCard from '@/components/calculator/BalancedResultCard';
 import AdvancedOptions from '@/components/calculator/AdvancedOptions';
-import Notice from '@/components/calculator/Notice';
-import LiveAnnouncer from '@/components/calculator/LiveAnnouncer';
+import NoticeRegion, { noticesFrom } from '@/components/calculator/NoticeRegion';
 import AmortizationTable from '@/components/calculator/AmortizationTable';
 import PaymentChart from '@/components/calculator/PaymentChart';
 import CalculatorForm from '@/components/calculator/CalculatorForm';
@@ -228,11 +227,21 @@ export default function AutoLoanCalculatorPage() {
 
           {/* Right Column: Results + Ad Sidebar */}
           <div className="space-y-6">
-            <LiveAnnouncer kind="alert" messages={result.noLoanNeeded ? [NO_LOAN_MESSAGE] : []} />
-            <LiveAnnouncer kind="status" messages={negativeEquityMessage ? [negativeEquityMessage] : []} />
-            {result.noLoanNeeded && <Notice kind="alert">{NO_LOAN_MESSAGE}</Notice>}
-            <BalancedResultCard title="Your Auto Loan Summary" items={resultItems} />
-            {negativeEquityMessage && <Notice kind="status">{negativeEquityMessage}</Notice>}
+            <div>
+              <NoticeRegion
+                kind="alert"
+                live
+                spacing="below"
+                notices={noticesFrom(result.noLoanNeeded ? [NO_LOAN_MESSAGE] : [])}
+              />
+              <BalancedResultCard title="Your Auto Loan Summary" items={resultItems} />
+              <NoticeRegion
+                kind="status"
+                live
+                spacing="above"
+                notices={noticesFrom(negativeEquityMessage ? [negativeEquityMessage] : [])}
+              />
+            </div>
             <PriceBreakdown
               vehiclePrice={vehiclePrice}
               downPayment={downPayment}
