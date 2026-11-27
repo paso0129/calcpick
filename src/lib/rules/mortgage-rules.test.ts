@@ -59,12 +59,18 @@ describe('fhaAnnualMipRow', () => {
     { termOver15Years: true, maxBaseLoan: null, maxLtvPercent: null, bps: 75, durationMonths: null },
     { termOver15Years: false, maxBaseLoan: null, maxLtvPercent: null, bps: null, durationMonths: null },
   ];
+  const c = (dollars: number) => dollars * 100;
   it('matches term, base loan and LTV band', () => {
-    expect(fhaAnnualMipRow(rows, 30, 337_750, 96.5)?.bps).toBe(55);
-    expect(fhaAnnualMipRow(rows, 30, 300_000, 90)?.durationMonths).toBe(132);
-    expect(fhaAnnualMipRow(rows, 30, 800_000, 96.5)?.bps).toBe(75);
+    expect(fhaAnnualMipRow(rows, 30, c(337_750), c(350_000))?.bps).toBe(55);
+    expect(fhaAnnualMipRow(rows, 30, c(315_000), c(350_000))?.durationMonths).toBe(132); // exactly 90%
+    expect(fhaAnnualMipRow(rows, 30, c(315_000) + 1, c(350_000))?.bps).toBe(50); // 90.00003%
+    expect(fhaAnnualMipRow(rows, 30, c(800_000), c(830_000))?.bps).toBe(75);
   });
   it('a 15-year loan never gets a 30-year row', () => {
-    expect(fhaAnnualMipRow(rows, 15, 300_000, 96.5)?.bps).toBeNull();
+    expect(fhaAnnualMipRow(rows, 15, c(300_000), c(310_000))?.bps).toBeNull();
+  });
+  it('15-year rows use the 78 / 90 LTV bands', () => {
+    const shortRows = FHA_ANNUAL_MIP.value.filter((r) => !r.termOver15Years);
+    expect(shortRows.map((r) => r.maxLtvPercent)).toEqual([78, 90, null, 78, 90, null]);
   });
 });

@@ -25,9 +25,9 @@ const BPS_PER_PERCENT = 100;
 
 function fhaRow(loan: LoanBasics, today: string | null) {
   if (!isUsable(FHA_ANNUAL_MIP, today)) return null;
-  const baseLoan = Math.max(0, loan.homePrice - loan.downPayment);
-  const ltv = loan.homePrice > 0 ? (baseLoan / loan.homePrice) * 100 : 0;
-  return fhaAnnualMipRow(FHA_ANNUAL_MIP.value, loan.loanTerm, baseLoan, ltv);
+  const priceCents = toCents(loan.homePrice);
+  const baseLoanCents = Math.max(0, priceCents - toCents(loan.downPayment));
+  return fhaAnnualMipRow(FHA_ANNUAL_MIP.value, loan.loanTerm, baseLoanCents, priceCents);
 }
 
 /**

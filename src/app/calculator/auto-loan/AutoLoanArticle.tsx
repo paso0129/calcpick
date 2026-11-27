@@ -69,6 +69,11 @@ export default function AutoLoanArticle(): ReactNode {
               some states use a separate vehicle tax instead of general sales tax, so enter the
               rate and fees from your dealer quote under More options.
             </p>
+            <p className="text-text-secondary mb-4">
+              In the results, Total Repaid is the sum of your loan payments. Total Cost is everything
+              you pay for the car: the out-the-door price plus the loan interest, which is the same as
+              your down payment, your trade-in equity, and all loan payments added together.
+            </p>
             <h3 className="text-xl font-semibold text-text-primary mt-6 mb-3">
               How a Trade-In Changes Sales Tax
             </h3>

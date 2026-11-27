@@ -6,6 +6,7 @@ import BalancedResultCard from '@/components/calculator/BalancedResultCard';
 import AdvancedOptions from '@/components/calculator/AdvancedOptions';
 import ComparisonPanel from '@/components/calculator/ComparisonPanel';
 import Notice from '@/components/calculator/Notice';
+import LiveAnnouncer from '@/components/calculator/LiveAnnouncer';
 import AmortizationTable from '@/components/calculator/AmortizationTable';
 import PaymentChart from '@/components/calculator/PaymentChart';
 import CalculatorForm from '@/components/calculator/CalculatorForm';
@@ -128,6 +129,12 @@ export default function PersonalLoanCalculator() {
     feeDeducted: options.feeMode === 'deducted',
   });
   const noExtraResult = isFixed ? fixedResult : levelResult;
+  const statusMessages = [
+    showFee ? APR_NOTE : null,
+    result.payoffMonths < loanTerm
+      ? `Extra payments save ${formatCurrency(noExtraResult.totalInterest - result.totalInterest)} in interest and ${loanTerm - result.payoffMonths} months.`
+      : null,
+  ].filter((m): m is string => m !== null);
   const lowerInterestIndex = fixedResult.totalInterest < levelResult.totalInterest ? 1 : 0;
 
   return (
@@ -224,13 +231,8 @@ export default function PersonalLoanCalculator() {
 
             {/* Results */}
             <BalancedResultCard title="Loan Summary" items={resultItems} />
-            {showFee && <Notice kind="status">{APR_NOTE}</Notice>}
-            {result.payoffMonths < loanTerm && (
-              <Notice kind="status">
-                Extra payments save {formatCurrency(noExtraResult.totalInterest - result.totalInterest)} in
-                interest and {loanTerm - result.payoffMonths} months.
-              </Notice>
-            )}
+            <LiveAnnouncer kind="status" messages={statusMessages} />
+            {statusMessages.map((message) => <Notice key={message} kind="status">{message}</Notice>)}
             {isFixed && (
               <ComparisonPanel
                 title="Level Payment vs Fixed Principal"

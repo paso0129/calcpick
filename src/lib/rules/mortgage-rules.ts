@@ -29,16 +29,19 @@ export const VA_FUNDING_FEE: Rule<readonly VaFeeBand[]> = {
   verifiedOn: '2026-11-27',
   sources: [
     {
-      title: 'VA funding fee and closing costs — purchase and construction loans',
+      // Rates are table cells, not sentences: see "VA funding fee rate charts", table for
+      // VA-backed purchase and construction loans, columns "If your down payment is…" /
+      // "Your VA funding fee will be…", sections "First use" and "After first use".
+      title: 'VA funding fee rate charts — VA-backed purchase and construction loans table',
       publisher: 'VA.gov',
       url: VA_FEE_URL,
-      quote: 'Effective April 7, 2023. First use: Less than 5% 2.15%, 5% or more 1.5%, 10% or more 1.25%. After first use: Less than 5% 3.3%',
+      quote: 'Effective April 7, 2023',
     },
     {
       title: 'VA funding fee exemptions',
       publisher: 'VA.gov',
       url: VA_FEE_URL,
-      quote: "You're receiving VA compensation for a service-connected disability",
+      quote: "You won't have to pay a VA funding fee if any of these descriptions are true for you: You're receiving VA compensation for a service-connected disability",
     },
   ],
 };
@@ -121,11 +124,18 @@ export interface FhaAnnualMipRow {
   durationMonths: number | null;
 }
 
+// LTV band upper bounds: over 15 years 90 / 95 / above; 15 years or less 78 / 90 / above.
+const FHA_LTV_BANDS: Record<'over15' | 'upTo15', readonly (number | null)[]> = {
+  over15: [90, 95, null],
+  upTo15: [78, 90, null],
+};
+const FHA_BASE_LOAN_SPLIT = 726_200;
+
 /** Row structure per design 5.1. Values not verified, so every bps is left null. */
 export const FHA_ANNUAL_MIP: Rule<readonly FhaAnnualMipRow[]> = {
   value: [true, false].flatMap((termOver15Years) =>
-    [726_200, null].flatMap((maxBaseLoan) =>
-      [90, 95, null].map((maxLtvPercent) => ({
+    [FHA_BASE_LOAN_SPLIT, null].flatMap((maxBaseLoan) =>
+      FHA_LTV_BANDS[termOver15Years ? 'over15' : 'upTo15'].map((maxLtvPercent) => ({
         termOver15Years, maxBaseLoan, maxLtvPercent, bps: null, durationMonths: null,
       })))),
   effectiveFrom: '2023-03-20',

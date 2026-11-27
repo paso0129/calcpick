@@ -5,6 +5,7 @@ import NumberInput from '@/components/calculator/NumberInput';
 import ResultCard from '@/components/calculator/ResultCard';
 import AdvancedOptions from '@/components/calculator/AdvancedOptions';
 import Notice from '@/components/calculator/Notice';
+import LiveAnnouncer from '@/components/calculator/LiveAnnouncer';
 import ComparisonPanel from '@/components/calculator/ComparisonPanel';
 import AmortizationTable from '@/components/calculator/AmortizationTable';
 import PaymentChart from '@/components/calculator/PaymentChart';
@@ -116,6 +117,9 @@ export default function StudentLoanCalculatorPage() {
     [loanAmount, interestRate, extraMonthly]
   );
 
+  const savingsMessage = result.interestSaved > 0
+    ? `Extra payments save ${formatCurrency(result.interestSaved)} in interest. Paid off in ${Math.floor(result.payoffMonths / 12)}y ${result.payoffMonths % 12}m.`
+    : null;
   const lowestMonthly = Math.min(...allPlans.map((p) => p.monthlyPayment));
   const lowestInterest = Math.min(...allPlans.map((p) => p.totalInterest));
   const lowestTotal = Math.min(...allPlans.map((p) => p.totalPayment));
@@ -231,7 +235,7 @@ export default function StudentLoanCalculatorPage() {
                   subtext: extraMonthly > 0 ? termSubtext(PLAN_MONTHS[plan], result.payoffMonths) : undefined,
                 },
                 {
-                  label: 'Total Cost',
+                  label: 'Total Repaid',
                   value: formatCurrency(result.totalPayment),
                 },
                 {
@@ -241,12 +245,8 @@ export default function StudentLoanCalculatorPage() {
               ]}
             />
 
-            {result.interestSaved > 0 && (
-              <Notice kind="status">
-                Extra payments save {formatCurrency(result.interestSaved)} in interest. Paid off
-                in {Math.floor(result.payoffMonths / 12)}y {result.payoffMonths % 12}m.
-              </Notice>
-            )}
+            <LiveAnnouncer kind="status" messages={savingsMessage ? [savingsMessage] : []} />
+            {savingsMessage && <Notice kind="status">{savingsMessage}</Notice>}
 
             <AdSense slot="sidebar" variant="sidebar" />
           </div>
@@ -269,7 +269,7 @@ export default function StudentLoanCalculatorPage() {
                 highlight: allPlans.findIndex((p) => p.totalInterest === lowestInterest),
               },
               {
-                label: 'Total Cost',
+                label: 'Total Repaid',
                 values: allPlans.map((p) => formatCurrency(p.totalPayment)),
                 highlight: allPlans.findIndex((p) => p.totalPayment === lowestTotal),
               },

@@ -31,6 +31,8 @@ export interface AutoLoanResult extends LoanResult {
   /** Can be zero or negative; then noLoanNeeded is true. */
   amountFinanced: number;
   noLoanNeeded: boolean;
+  /** Everything paid for the car: out-the-door price + loan interest. */
+  totalCost: number;
 }
 
 interface PriceBreakdownCents {
@@ -81,5 +83,6 @@ export function calculateAutoLoan(input: AutoLoanInput): AutoLoanResult {
     negativeEquity: toDollars(Math.max(0, -b.netTradeIn)),
     amountFinanced: toDollars(b.financed),
     noLoanNeeded: b.financed <= 0,
+    totalCost: toDollars(b.outTheDoor + out.totalInterestCents),
   };
 }

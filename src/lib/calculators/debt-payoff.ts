@@ -1,4 +1,5 @@
-import { DebtItem, DebtPayoffResult } from '@/types/calculator';
+import { DebtItem, DebtPayoffResult, UnpaidDebt } from '@/types/calculator';
+import { roundCents, toCents } from '@/lib/money';
 
 const MAX_MONTHS = 360; // 30 year cap
 const PAID_OFF_THRESHOLD = 0.01;
@@ -76,7 +77,22 @@ export function calculateDebtPayoff(
     totalPayment,
     payoffMonths: month,
     payoffDate: payoffDateStr,
-    neverPaysOff: names.filter((_, i) => balances[i] > PAID_OFF_THRESHOLD),
+    unpaidDebts: unpaidDebts(sortedDebts, balances),
     schedule,
   };
+}
+
+/** Integer cents: minimum payment <= one month's interest on the starting balance. */
+function minimumBelowInterest(debt: DebtItem): boolean {
+  const monthlyInterestCents = roundCents((toCents(debt.balance) * debt.rate) / 100 / 12);
+  return toCents(debt.minPayment) <= monthlyInterestCents;
+}
+
+function unpaidDebts(sortedDebts: readonly DebtItem[], finalBalances: readonly number[]): UnpaidDebt[] {
+  return sortedDebts
+    .filter((_, i) => finalBalances[i] > PAID_OFF_THRESHOLD)
+    .map((debt) => ({
+      name: debt.name,
+      reason: minimumBelowInterest(debt) ? 'minimumBelowInterest' : 'notWithin30Years',
+    }));
 }

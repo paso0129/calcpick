@@ -166,3 +166,15 @@ describe('student loan monthly payment with extra', () => {
     expect(extra.monthlyPayment).toBe(plain.monthlyPayment);
   });
 });
+
+describe('student loan against the standard payment formula', () => {
+  // M = P·r / (1 − (1 + r)^−n), computed independently:
+  // $30,000, 6%, 120 months: 150 / (1 − 1.005^−120) = 333.0615 → $333.06
+  // $10,000, 5%, 120 months: 41.6667 / (1 − 1.0041667^−120) = 106.0655 → $106.07
+  it('$30,000 at 6% for 10 years is $333.06 a month', () => {
+    expect(calculateStudentLoan({ loanAmount: 30000, interestRate: 6, plan: 'standard' }).monthlyPayment).toBe(333.06);
+  });
+  it('$10,000 at 5% for 10 years is $106.07 a month', () => {
+    expect(calculateStudentLoan({ loanAmount: 10000, interestRate: 5, plan: 'standard' }).monthlyPayment).toBe(106.07);
+  });
+});

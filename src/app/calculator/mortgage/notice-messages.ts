@@ -1,0 +1,62 @@
+import { DebtRatios, LoanType, MortgageResult } from '@/lib/calculators/mortgage';
+import { formatCurrency, formatWholeDollars } from '@/lib/format';
+import { monthWithYear } from '@/lib/loan-text';
+import { ConformingNotice } from '@/lib/rules/mortgage-rule-lookups';
+
+const PMI_ASSUMPTION =
+  'Assumes you stay current on payments. "Original value" is the lower of the purchase price and the appraised value; this estimate uses the purchase price.';
+const RATIO_EXPLANATION =
+  'Housing costs (principal, interest, taxes, insurance, PMI/MIP, HOA) and all debts divided by gross monthly income. Many lenders look for about 28% / 36%. Limits vary by lender and loan type.';
+
+export interface MissingCosts {
+  pmi: boolean;
+  fhaMip: boolean;
+  vaFee: boolean;
+}
+
+/** Shown above the result card: costs left out of the total because a rate is blank. */
+export function missingCostMessages(missing: MissingCosts): string[] {
+  return [
+    missing.pmi ? 'PMI not included — enter your rate under More options.' : null,
+    missing.fhaMip ? 'FHA MIP not included — enter your rates under More options.' : null,
+    missing.vaFee ? 'VA funding fee not included — enter the rate from your Loan Estimate.' : null,
+  ].filter((m): m is string => m !== null);
+}
+
+export interface InfoContext {
+  result: MortgageResult;
+  loanType: LoanType;
+  conforming: ConformingNotice | null;
+  ratios: DebtRatios | null;
+  fhaTableUsable: boolean;
+}
+
+function pmiEndMessage({ result, loanType }: InfoContext): string | null {
+  if (loanType !== 'conventional' || !result.ltvOver80 || result.pmiAutoEndMonth === null) return null;
+  const request = result.pmiRequestMonth !== null ? ` You can ask to cancel from month ${result.pmiRequestMonth}.` : '';
+  return `PMI ends automatically after ${monthWithYear(result.pmiAutoEndMonth)}.${request} ${PMI_ASSUMPTION}`;
+}
+
+function fhaMessage({ result, loanType, fhaTableUsable }: InfoContext): string | null {
+  if (loanType !== 'fha' || result.fhaMipNotIncluded) return null;
+  const term = fhaTableUsable ? '' : ' It is charged for the full term here; MIP may end earlier for some loans.';
+  return `FHA annual MIP is an estimate based on the average balance each year.${term}`;
+}
+
+/** Shown below the result card: extra-payment savings, PMI end, FHA, limits, ratios. */
+export function infoMessages(ctx: InfoContext): string[] {
+  const { result, conforming, ratios } = ctx;
+  return [
+    result.monthsSavedByExtra > 0
+      ? `Extra payments save ${formatCurrency(result.interestSavedByExtra)} in interest and ${result.monthsSavedByExtra} months.`
+      : null,
+    pmiEndMessage(ctx),
+    fhaMessage(ctx),
+    conforming
+      ? `Above the ${conforming.year} baseline conforming limit (${formatWholeDollars(conforming.limit)}). Limits are higher in some counties.`
+      : null,
+    ratios
+      ? `Housing ratio ${ratios.housingPercent.toFixed(1)}% · Total debt ratio ${ratios.totalPercent.toFixed(1)}%. ${RATIO_EXPLANATION}`
+      : null,
+  ].filter((m): m is string => m !== null);
+}

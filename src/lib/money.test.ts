@@ -17,3 +17,18 @@ describe('money', () => {
     expect(roundCents(13124.49)).toBe(13124);
   });
 });
+
+describe('toCents floating-point safety', () => {
+  it('rounds values that are just under .5 in binary half-up', () => {
+    expect(toCents(1.005)).toBe(101);
+    expect(toCents(8.675)).toBe(868);
+    expect(toCents(1.255)).toBe(126);
+  });
+  it('rounds negatives symmetrically (half away from zero)', () => {
+    expect(toCents(-1.005)).toBe(-101);
+    expect(toCents(-0.125)).toBe(-13);
+  });
+  it('keeps large dollar amounts exact', () => {
+    expect(toCents(1_234_567.89)).toBe(123_456_789);
+  });
+});

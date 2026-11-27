@@ -26,6 +26,7 @@ export interface PersonalLoanResult extends LoanResult {
   cashReceived: number;
   /** Estimated APR in %, from scheduled payments (extra payments excluded). */
   apr: number;
+  /** Scheduled first and last payments (extra payments excluded). */
   firstPayment: number;
   lastPayment: number;
 }
@@ -55,7 +56,6 @@ export function calculatePersonalLoan(input: PersonalLoanInput): PersonalLoanRes
   const extraCents = toCents(input.extraMonthly ?? 0);
   const actual = extraCents > 0 ? amortize({ ...base, extraMonthlyCents: extraCents }) : scheduled;
   const scheduledPayments = schedulePaymentsCents(scheduled);
-  const lastRow = actual.schedule[actual.schedule.length - 1];
 
   return {
     ...toLoanResult(actual),
@@ -66,6 +66,6 @@ export function calculatePersonalLoan(input: PersonalLoanInput): PersonalLoanRes
     cashReceived: toDollars(cashCents),
     apr: solveAprPercent(cashCents, scheduledPayments),
     firstPayment: toDollars(scheduledPayments[0] ?? 0),
-    lastPayment: lastRow ? lastRow.payment : 0,
+    lastPayment: toDollars(scheduledPayments[scheduledPayments.length - 1] ?? 0),
   };
 }

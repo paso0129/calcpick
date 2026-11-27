@@ -8,7 +8,7 @@ describe('buildMortgageResultItems', () => {
   it('default options keep the original six cells', () => {
     const items = buildMortgageResultItems(calculateMortgage(base), 360, { mortgageInsurance: false, hoa: false });
     expect(items.map((i) => i.label)).toEqual([
-      'Monthly Payment', 'Principal & Interest', 'Property Tax', 'Home Insurance', 'Total Interest', 'Total Paid',
+      'Monthly Payment', 'Principal & Interest', 'Property Tax', 'Home Insurance', 'Total Interest', 'Total of Payments',
     ]);
     expect(items[0].subtext).toBe('PITI');
   });
@@ -34,7 +34,7 @@ describe('buildMortgageResultItems FHA/VA', () => {
     const r = calculateMortgage({ ...base, downPayment: 0, loanType: 'va', vaFundingFeeRate: 2.15 });
     const items = buildMortgageResultItems(r, 360, { mortgageInsurance: false, hoa: false });
     expect(items.map((i) => i.label)).toEqual([
-      'Monthly Payment', 'Principal & Interest', 'Property Tax', 'Home Insurance', 'Total Interest', 'Cost of Borrowing', 'Total Paid',
+      'Monthly Payment', 'Principal & Interest', 'Property Tax', 'Home Insurance', 'Total Interest', 'Cost of Borrowing', 'Total of Payments',
     ]);
   });
 });

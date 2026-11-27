@@ -8,8 +8,9 @@ describe('buildAutoLoanResultItems', () => {
   it('hides the Sales Tax cell when no rate is entered', () => {
     const items = buildAutoLoanResultItems(calculateAutoLoan(base), 60, 5.5, false);
     expect(items.map((i) => i.label)).toEqual([
-      'Monthly Payment', 'Out-the-Door Price', 'Amount Financed', 'Total Interest', 'Total Repaid',
+      'Monthly Payment', 'Out-the-Door Price', 'Amount Financed', 'Total Interest', 'Total Repaid', 'Total Cost',
     ]);
+    expect(items[5].value).toBe('$39,382.13');
     expect(items[0].value).toBe('$573.03');
   });
 

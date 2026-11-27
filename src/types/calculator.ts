@@ -43,14 +43,20 @@ export interface DebtItem {
   minPayment: number;
 }
 
+export interface UnpaidDebt {
+  name: string;
+  /** minimumBelowInterest: minimum payment <= first month's interest. notWithin30Years: just too slow. */
+  reason: 'minimumBelowInterest' | 'notWithin30Years';
+}
+
 export interface DebtPayoffResult {
   strategy: 'snowball' | 'avalanche';
   totalInterest: number;
   totalPayment: number;
   payoffMonths: number;
   payoffDate: string;
-  /** Debts still unpaid at the 360-month cap: their payments never cover the interest. */
-  neverPaysOff: string[];
+  /** Debts still unpaid at the 360-month cap, with the reason. */
+  unpaidDebts: UnpaidDebt[];
   schedule: {
     month: number;
     debts: { name: string; payment: number; balance: number }[];

@@ -5,6 +5,7 @@ import NumberInput from '@/components/calculator/NumberInput';
 import BalancedResultCard from '@/components/calculator/BalancedResultCard';
 import AdvancedOptions from '@/components/calculator/AdvancedOptions';
 import Notice from '@/components/calculator/Notice';
+import LiveAnnouncer from '@/components/calculator/LiveAnnouncer';
 import AmortizationTable from '@/components/calculator/AmortizationTable';
 import PaymentChart from '@/components/calculator/PaymentChart';
 import CalculatorForm from '@/components/calculator/CalculatorForm';
@@ -32,6 +33,7 @@ import { buildAutoLoanResultItems } from './results';
 import { FAQ_ITEMS } from './faq';
 
 const LOAN_TERMS = [36, 48, 60, 72, 84];
+const NO_LOAN_MESSAGE = 'No loan needed — your down payment and trade-in cover the out-the-door price.';
 const PAGE_DESCRIPTION =
   'Free car payment calculator with sales tax, fees, rebates, and trade-in. See your out-the-door price, amount financed, and monthly auto loan payment, even if you still owe on your trade-in.';
 
@@ -105,6 +107,9 @@ export default function AutoLoanCalculatorPage() {
     }
   }, [result.monthlyPayment, loanAmount, tracked]);
 
+  const negativeEquityMessage = result.negativeEquity > 0
+    ? `You owe ${formatCurrency(result.negativeEquity)} more than your trade-in is worth. That amount is added to the new loan.`
+    : null;
   const resultItems = buildAutoLoanResultItems(result, loanTerm, interestRate, options.salesTaxRate !== null);
 
   return (
@@ -223,16 +228,11 @@ export default function AutoLoanCalculatorPage() {
 
           {/* Right Column: Results + Ad Sidebar */}
           <div className="space-y-6">
-            {result.noLoanNeeded && (
-              <Notice kind="alert">No loan needed — your down payment and trade-in cover the out-the-door price.</Notice>
-            )}
+            <LiveAnnouncer kind="alert" messages={result.noLoanNeeded ? [NO_LOAN_MESSAGE] : []} />
+            <LiveAnnouncer kind="status" messages={negativeEquityMessage ? [negativeEquityMessage] : []} />
+            {result.noLoanNeeded && <Notice kind="alert">{NO_LOAN_MESSAGE}</Notice>}
             <BalancedResultCard title="Your Auto Loan Summary" items={resultItems} />
-            {result.negativeEquity > 0 && (
-              <Notice kind="status">
-                You owe {formatCurrency(result.negativeEquity)} more than your trade-in is worth.
-                That amount is added to the new loan.
-              </Notice>
-            )}
+            {negativeEquityMessage && <Notice kind="status">{negativeEquityMessage}</Notice>}
             <PriceBreakdown
               vehiclePrice={vehiclePrice}
               downPayment={downPayment}

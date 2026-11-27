@@ -3,6 +3,8 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import ResultCard from '@/components/calculator/ResultCard';
 import Notice from '@/components/calculator/Notice';
+import LiveAnnouncer from '@/components/calculator/LiveAnnouncer';
+import { unpaidDebtMessage } from './unpaid-message';
 import ComparisonPanel from '@/components/calculator/ComparisonPanel';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
@@ -124,6 +126,7 @@ export default function DebtPayoffCalculatorPage() {
 
   const selectedResult = strategy === 'avalanche' ? avalancheResult : snowballResult;
   const otherResult = strategy === 'avalanche' ? snowballResult : avalancheResult;
+  const unpaidMessages = (selectedResult?.unpaidDebts ?? []).map(unpaidDebtMessage);
 
   useEffect(() => {
     if (tracked) return;
@@ -501,12 +504,11 @@ export default function DebtPayoffCalculatorPage() {
               />
             </div>
 
-            {selectedResult && selectedResult.neverPaysOff.length > 0 && (
+            <LiveAnnouncer kind="alert" messages={unpaidMessages} />
+            {unpaidMessages.length > 0 && (
               <div className="mb-6 space-y-2">
-                {selectedResult.neverPaysOff.map((name) => (
-                  <Notice key={name} kind="alert">
-                    These payments never pay off {name}. Raise the payment.
-                  </Notice>
+                {unpaidMessages.map((message) => (
+                  <Notice key={message} kind="alert">{message}</Notice>
                 ))}
               </div>
             )}

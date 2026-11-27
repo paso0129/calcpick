@@ -18,7 +18,7 @@ export const FAQ_ITEMS = [
   {
     question: 'How much down payment do I need for a mortgage?',
     answer:
-      'The typical down payment ranges from 3% to 20% of the home price. Conventional loans often require at least 5%, while FHA loans may accept as low as 3.5%. Putting down 20% or more lets you avoid private mortgage insurance (PMI), which can save you hundreds of dollars per month. A larger down payment also means lower monthly payments and less total interest paid over the life of the loan.',
+      'The minimum down payment depends on the loan type, the lender, and your credit, and both conventional and FHA loans have options with small down payments. Check the minimum with your lender. On a conventional loan, putting down 20% or more usually means you do not pay private mortgage insurance (PMI), which can save you a meaningful amount each month. A larger down payment also means lower monthly payments and less total interest paid over the life of the loan.',
   },
   {
     question: 'Should I choose a 15-year or 30-year mortgage?',

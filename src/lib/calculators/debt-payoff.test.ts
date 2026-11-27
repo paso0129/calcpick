@@ -102,21 +102,26 @@ describe('calculateDebtPayoff', () => {
   });
 });
 
-describe('calculateDebtPayoff never-pays-off warning', () => {
-  const card = { id: '1', name: 'Store card', balance: 10000, rate: 24, minPayment: 150 };
+describe('calculateDebtPayoff unpaid-debt warnings', () => {
+  const card = { id: '1', name: 'Store card', balance: 10000, rate: 24, minPayment: 200 };
   const car = { id: '2', name: 'Car', balance: 5000, rate: 5, minPayment: 300 };
 
-  it('names debts whose payments never cover the interest', () => {
+  it('minimum payment equal to the monthly interest: balance never goes down', () => {
     const r = calculateDebtPayoff([card], 0, 'avalanche');
     expect(r.payoffMonths).toBe(360);
-    expect(r.neverPaysOff).toEqual(['Store card']);
+    expect(r.unpaidDebts).toEqual([{ name: 'Store card', reason: 'minimumBelowInterest' }]);
+  });
+
+  it('minimum payment one cent above interest: not paid off within 30 years', () => {
+    const r = calculateDebtPayoff([{ ...card, minPayment: 200.01 }], 0, 'avalanche');
+    expect(r.unpaidDebts).toEqual([{ name: 'Store card', reason: 'notWithin30Years' }]);
   });
 
   it('is empty when extra payment reaches the debt', () => {
-    expect(calculateDebtPayoff([card], 500, 'avalanche').neverPaysOff).toEqual([]);
+    expect(calculateDebtPayoff([card], 500, 'avalanche').unpaidDebts).toEqual([]);
   });
 
   it('freed-up payments from other debts can rescue it', () => {
-    expect(calculateDebtPayoff([card, car], 0, 'snowball').neverPaysOff).toEqual([]);
+    expect(calculateDebtPayoff([card, car], 0, 'snowball').unpaidDebts).toEqual([]);
   });
 });

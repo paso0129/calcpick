@@ -32,16 +32,15 @@ export function conformingLimitNotice(
   return { year: rule.value.year, limit: rule.value.baselineOneUnit };
 }
 
-function fitsLimit(value: number, limit: number | null): boolean {
-  return limit === null || value <= limit;
-}
-
-/** First row matching term, base loan and LTV. Rows are ordered from the lowest band up. */
+/**
+ * First row matching term, base loan and LTV. Rows are ordered from the lowest band up.
+ * Integer comparisons in cents: base <= max, and LTV via base * 100 <= price * maxLtv.
+ */
 export function fhaAnnualMipRow(
-  rows: readonly FhaAnnualMipRow[], termYears: number, baseLoan: number, ltvPercent: number,
+  rows: readonly FhaAnnualMipRow[], termYears: number, baseLoanCents: number, priceCents: number,
 ): FhaAnnualMipRow | null {
   const termOver15Years = termYears > FHA_SHORT_TERM_YEARS;
   return rows.find((row) => row.termOver15Years === termOver15Years
-    && fitsLimit(baseLoan, row.maxBaseLoan)
-    && fitsLimit(ltvPercent, row.maxLtvPercent)) ?? null;
+    && (row.maxBaseLoan === null || baseLoanCents <= row.maxBaseLoan * 100)
+    && (row.maxLtvPercent === null || baseLoanCents * 100 <= priceCents * row.maxLtvPercent)) ?? null;
 }

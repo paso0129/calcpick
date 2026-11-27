@@ -40,7 +40,6 @@ function breakdownRows(p: PriceBreakdownProps): Row[] {
 }
 
 export default function PriceBreakdown(props: PriceBreakdownProps) {
-  const totalForCar = props.result.outTheDoor + props.result.totalInterest;
   return (
     <div className="bg-dark-surface border border-dark-border rounded-xl p-6">
       <h3 className="text-lg font-semibold text-text-primary mb-3">Price Breakdown</h3>
@@ -53,7 +52,7 @@ export default function PriceBreakdown(props: PriceBreakdownProps) {
         ))}
       </dl>
       <p className="mt-3 text-xs text-text-tertiary">
-        Total you pay for the car (out-the-door price + interest): {formatCurrency(totalForCar)}
+        Total cost (out-the-door price + interest): {formatCurrency(props.result.totalCost)}
       </p>
     </div>
   );

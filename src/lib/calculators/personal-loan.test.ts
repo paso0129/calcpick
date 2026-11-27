@@ -181,3 +181,13 @@ describe('calculatePersonalLoan origination fee, APR, method, extra', () => {
     expect(calculatePersonalLoan({ ...base, loanTerm: 84 }).schedule).toHaveLength(84);
   });
 });
+
+describe('personal loan first/last payment basis', () => {
+  it('first and last payments come from the scheduled plan, even with extra payments', () => {
+    const base = { loanAmount: 15000, loanTerm: 36, interestRate: 8.5, method: 'fixedPrincipal' as const };
+    const withExtra = calculatePersonalLoan({ ...base, extraMonthly: 300 });
+    expect(withExtra.firstPayment).toBe(522.92);
+    expect(withExtra.lastPayment).toBe(419.5);
+    expect(withExtra.payoffMonths).toBeLessThan(36);
+  });
+});

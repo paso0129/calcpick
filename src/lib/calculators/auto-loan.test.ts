@@ -212,3 +212,19 @@ describe('calculateAutoLoan taxes, fees, rebate, trade-in payoff', () => {
     expect(r.costOfBorrowing).toBe(r.totalInterest);
   });
 });
+
+describe('calculateAutoLoan total cost', () => {
+  it('total cost = out-the-door price + interest = down + net trade-in + total repaid', () => {
+    const r = calculateAutoLoan({
+      vehiclePrice: 35000, downPayment: 3000, tradeInValue: 8000, loanTerm: 60, interestRate: 6.5,
+      salesTaxRate: 7, amountOwed: 10000, rebate: 1000, taxableFees: 200, nonTaxableFees: 400,
+    });
+    expect(r.totalCost).toBe(42680.57);
+    expect(Math.round(r.totalCost * 100)).toBe(Math.round((3000 + r.netTradeIn + r.totalPayment) * 100));
+  });
+
+  it('default inputs: vehicle price + interest ($39,382.13)', () => {
+    const r = calculateAutoLoan({ vehiclePrice: 35000, downPayment: 5000, tradeInValue: 0, loanTerm: 60, interestRate: 5.5 });
+    expect(r.totalCost).toBe(39382.13);
+  });
+});

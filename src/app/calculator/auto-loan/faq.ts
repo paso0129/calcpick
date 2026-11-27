@@ -43,6 +43,6 @@ export const FAQ_ITEMS = [
   {
     question: 'What is an out-the-door price?',
     answer:
-      'The out-the-door price is the total cost of the car before financing: the vehicle price plus sales tax and fees, minus any manufacturer rebate. Your down payment and trade-in come off this number to give the amount financed. Compare it with the out-the-door figure on your dealer quote.',
+      'The out-the-door price is the price of the car before financing: the vehicle price plus sales tax and fees, minus any manufacturer rebate. Your down payment and trade-in come off this number to give the amount financed. Compare it with the out-the-door figure on your dealer quote.',
   },
 ];

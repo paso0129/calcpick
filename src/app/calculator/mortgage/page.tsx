@@ -28,7 +28,8 @@ import {
 import MortgageOptions from './MortgageOptions';
 import MortgageArticle from './MortgageArticle';
 import LoanDetails from './LoanDetails';
-import { MortgageInfoNotices, MortgageMissingNotices } from './MortgageNotices';
+import MortgageNotices from './MortgageNotices';
+import { infoMessages, missingCostMessages } from './notice-messages';
 import { buildMortgageResultItems } from './results';
 import { FAQ_ITEMS } from './faq';
 import { SITE_URL } from '@/lib/constants';
@@ -283,16 +284,12 @@ export default function MortgageCalculatorPage() {
 
           {/* Right column - Results + Sidebar Ad */}
           <div className="lg:col-span-7 space-y-6">
-            <MortgageMissingNotices missing={missingCosts} />
+            <MortgageNotices messages={missingCostMessages(missingCosts)} />
 
             <BalancedResultCard title="Your Mortgage Summary" items={resultItems} />
 
-            <MortgageInfoNotices
-              result={result}
-              loanType={loanType}
-              conforming={conforming}
-              ratios={ratios}
-              fhaTableUsable={ruleInputs.fhaTableUsable}
+            <MortgageNotices
+              messages={infoMessages({ result, loanType, conforming, ratios, fhaTableUsable: ruleInputs.fhaTableUsable })}
             />
 
             <AdSense slot="sidebar" variant="sidebar" format="auto" />

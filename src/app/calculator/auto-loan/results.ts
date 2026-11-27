@@ -22,6 +22,7 @@ export function buildAutoLoanResultItems(
     showSalesTax ? { label: 'Sales Tax', value: formatCurrency(result.salesTax) } : null,
     { label: 'Total Interest', value: formatCurrency(result.totalInterest), subtext: interestShare },
     { label: 'Total Repaid', value: formatCurrency(result.totalPayment), subtext: 'sum of loan payments' },
+    { label: 'Total Cost', value: formatCurrency(result.totalCost), subtext: 'out-the-door price + interest' },
   ];
   return items.filter((item): item is ResultItem => item !== null);
 }

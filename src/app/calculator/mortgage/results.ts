@@ -44,7 +44,11 @@ export function buildMortgageResultItems(
     show.mortgageInsurance || result.financedFee > 0
       ? { label: 'Cost of Borrowing', value: formatCurrency(result.costOfBorrowing), subtext: 'interest + fees + mortgage insurance' }
       : null,
-    { label: 'Total Paid', value: formatCurrency(result.totalPayment) },
+    {
+      label: 'Total of Payments',
+      value: formatCurrency(result.totalPayment),
+      subtext: `PITI${show.hoa ? ' + HOA' : ''} over the loan`,
+    },
   ];
   return items.filter((item): item is ResultItem => item !== null);
 }

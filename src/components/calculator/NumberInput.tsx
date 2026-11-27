@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useId } from 'react';
 import { formatNumber } from '@/lib/format';
 
 interface NumberInputProps {
@@ -28,6 +28,8 @@ export default function NumberInput({
   showSlider = false,
   helpText,
 }: NumberInputProps) {
+  const inputId = useId();
+  const helpId = useId();
   const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value.replace(/[^0-9.]/g, '');
     const parsed = parseFloat(raw);
@@ -48,7 +50,7 @@ export default function NumberInput({
 
   return (
     <div className="mb-4">
-      <label className="block text-sm font-medium text-text-secondary mb-1.5">
+      <label htmlFor={inputId} className="block text-sm font-medium text-text-secondary mb-1.5">
         {label}
       </label>
       <div className="relative">
@@ -58,6 +60,8 @@ export default function NumberInput({
           </span>
         )}
         <input
+          id={inputId}
+          aria-describedby={helpText ? helpId : undefined}
           type="text"
           inputMode="decimal"
           value={displayValue}
@@ -80,11 +84,12 @@ export default function NumberInput({
           step={step}
           value={value}
           onChange={handleSliderChange}
+          aria-label={`${label} slider`}
           className="w-full mt-2"
         />
       )}
       {helpText && (
-        <p className="text-text-tertiary text-xs mt-1">{helpText}</p>
+        <p id={helpId} className="text-text-tertiary text-xs mt-1">{helpText}</p>
       )}
     </div>
   );
