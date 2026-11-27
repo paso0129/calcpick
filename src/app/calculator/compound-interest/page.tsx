@@ -2,7 +2,10 @@
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import NumberInput from '@/components/calculator/NumberInput';
-import ResultCard from '@/components/calculator/ResultCard';
+import BalancedResultCard from '@/components/calculator/BalancedResultCard';
+import AdvancedOptions from '@/components/calculator/AdvancedOptions';
+import OptionalNumberInput from '@/components/calculator/OptionalNumberInput';
+import SegmentedControl from '@/components/calculator/SegmentedControl';
 import CalculatorForm from '@/components/calculator/CalculatorForm';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
@@ -14,6 +17,14 @@ import { formatCurrency } from '@/lib/format';
 import { SITE_URL } from '@/lib/constants';
 import { buildShareUrl, getParamNumber } from '@/lib/share';
 import { trackCalculatorUse } from '@/lib/analytics';
+import {
+  DEFAULT_COMPOUND_OPTIONS,
+  INFLATION_RANGE,
+  compoundOptionsParams,
+  compoundOptionsSummary,
+  hasCustomCompoundOptions,
+  parseCompoundOptions,
+} from '@/lib/calculators/compound-options';
 import dynamic from 'next/dynamic';
 
 const CompoundInterestCharts = dynamic(() => import('./Charts'), {
@@ -34,6 +45,7 @@ const CompoundInterestCharts = dynamic(() => import('./Charts'), {
 
 const FREQUENCY_OPTIONS = [
   { label: 'Annually', value: 1 },
+  { label: 'Semiannually', value: 2 },
   { label: 'Quarterly', value: 4 },
   { label: 'Monthly', value: 12 },
   { label: 'Daily', value: 365 },
@@ -70,6 +82,11 @@ const FAQ_ITEMS = [
     answer:
       'A one-time $10,000 deposit at 7% compounded annually grows to about $19,672 after 10 years — roughly $9,672 of that is compound interest. At 5% it would reach about $16,289, and at 10% about $25,937. Adding regular monthly contributions increases the total substantially.',
   },
+  {
+    question: 'What is the difference between APY and APR?',
+    answer:
+      'APR here means the nominal annual interest rate, before compounding. APY (annual percentage yield) is what you actually earn in a year once interest compounds. For example, 5% compounded monthly is an APY of about 5.12%. US savings accounts and CDs advertise APY, so if your bank quotes an APY, choose APY under More options instead of entering it as the interest rate; otherwise the result will be slightly too high.',
+  },
 ];
 
 // Static lump-sum growth scenarios: a $10,000 deposit at 7% compounded annually.
@@ -86,6 +103,8 @@ export default function CompoundInterestCalculator() {
   const [annualRate, setAnnualRate] = useState(7);
   const [years, setYears] = useState(20);
   const [compoundFrequency, setCompoundFrequency] = useState(12);
+  const [options, setOptions] = useState(DEFAULT_COMPOUND_OPTIONS);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [tracked, setTracked] = useState(false);
 
   useEffect(() => {
@@ -100,13 +119,17 @@ export default function CompoundInterestCalculator() {
     if (ar !== null) setAnnualRate(ar);
     if (y !== null) setYears(y);
     if (cf !== null) setCompoundFrequency(cf);
+    const parsedOptions = parseCompoundOptions(params);
+    setOptions(parsedOptions);
+    if (hasCustomCompoundOptions(parsedOptions)) setOptionsOpen(true);
   }, []);
 
   const getShareUrl = useCallback(
     () => buildShareUrl('/calculator/compound-interest', {
       ii: initialInvestment, mc: monthlyContribution, ar: annualRate, y: years, cf: compoundFrequency,
+      ...compoundOptionsParams(options),
     }),
-    [initialInvestment, monthlyContribution, annualRate, years, compoundFrequency]
+    [initialInvestment, monthlyContribution, annualRate, years, compoundFrequency, options]
   );
 
   const result = useMemo(
@@ -117,8 +140,9 @@ export default function CompoundInterestCalculator() {
         annualRate,
         years,
         compoundFrequency,
+        ...options,
       }),
-    [initialInvestment, monthlyContribution, annualRate, years, compoundFrequency]
+    [initialInvestment, monthlyContribution, annualRate, years, compoundFrequency, options]
   );
 
   useEffect(() => {
@@ -129,12 +153,8 @@ export default function CompoundInterestCalculator() {
     }
   }, [result.finalBalance, tracked]);
 
-  const effectiveAnnualRate = useMemo(() => {
-    const r = annualRate / 100;
-    const n = compoundFrequency;
-    const ear = (Math.pow(1 + r / n, n) - 1) * 100;
-    return ear.toFixed(2);
-  }, [annualRate, compoundFrequency]);
+  const effectiveAnnualRate = result.apy.toFixed(2);
+  const isApyInput = options.rateType === 'apy';
 
   const chartData = useMemo(
     () =>
@@ -230,7 +250,7 @@ export default function CompoundInterestCalculator() {
               />
 
               <NumberInput
-                label="Annual Interest Rate"
+                label={isApyInput ? 'APY' : 'Annual Interest Rate'}
                 value={annualRate}
                 onChange={setAnnualRate}
                 min={1}
@@ -256,7 +276,7 @@ export default function CompoundInterestCalculator() {
                 <label className="block text-sm font-medium text-text-secondary mb-1.5">
                   Compound Frequency
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {FREQUENCY_OPTIONS.map((option) => (
                     <button
                       key={option.value}
@@ -272,12 +292,42 @@ export default function CompoundInterestCalculator() {
                   ))}
                 </div>
               </div>
+
+              <AdvancedOptions open={optionsOpen} onToggle={setOptionsOpen} summary={compoundOptionsSummary(options)}>
+                <SegmentedControl
+                  label="Rate Type"
+                  options={[
+                    { value: 'nominal', label: 'Interest rate (APR)' },
+                    { value: 'apy', label: 'APY' },
+                  ] as const}
+                  value={options.rateType}
+                  onChange={(v) => setOptions({ ...options, rateType: v })}
+                  helpText={isApyInput ? 'Enter the APY your bank advertises.' : undefined}
+                />
+                <SegmentedControl
+                  label="Contributions Made"
+                  options={[
+                    { value: 'start', label: 'Start of month' },
+                    { value: 'end', label: 'End of month' },
+                  ] as const}
+                  value={options.contributionTiming}
+                  onChange={(v) => setOptions({ ...options, contributionTiming: v })}
+                />
+                <OptionalNumberInput
+                  label="Inflation Rate (optional)"
+                  value={options.inflationRate}
+                  onChange={(v) => setOptions({ ...options, inflationRate: v })}
+                  max={INFLATION_RANGE.max}
+                  suffix="%/yr"
+                  helpText="Shows the final balance in today's dollars."
+                />
+              </AdvancedOptions>
             </CalculatorForm>
           </div>
 
           {/* Right Column - Results & Ad */}
           <div className="space-y-6">
-            <ResultCard
+            <BalancedResultCard
               title="Investment Summary"
               items={[
                 {
@@ -295,9 +345,17 @@ export default function CompoundInterestCalculator() {
                   subtext: `${((result.totalInterest / result.totalContributions) * 100).toFixed(1)}% return`,
                 },
                 {
-                  label: 'Effective Rate',
+                  label: 'APY',
                   value: `${effectiveAnnualRate}%`,
+                  subtext: isApyInput ? `nominal rate ${result.nominalRate.toFixed(4)}%` : 'effective annual yield',
                 },
+                ...(result.realBalance !== null
+                  ? [{
+                    label: "In Today's Dollars",
+                    value: formatCurrency(result.realBalance),
+                    subtext: `at ${options.inflationRate}% inflation`,
+                  }]
+                  : []),
               ]}
             />
 
@@ -382,6 +440,19 @@ export default function CompoundInterestCalculator() {
               annual rate of {effectiveAnnualRate}%. Compounding monthly beats annually because
               interest is added 12 times a year instead of once, so you begin earning interest on
               your interest sooner.
+            </p>
+
+            <h3 className="text-xl font-semibold text-text-primary mb-2">
+              APY vs Interest Rate
+            </h3>
+            <p className="text-text-secondary leading-relaxed mb-6">
+              The interest rate (often called the nominal rate or APR) does not include compounding.
+              APY does: it is the percentage you actually earn over a year. Banks in the US advertise
+              savings accounts and CDs by APY, so choose APY under More options when you enter an
+              advertised rate. This calculator always shows the APY in your results. For a one-year
+              term, APY = (1 + r/n)<sup>n</sup> &minus; 1, where r is the interest rate and n is the
+              number of compounding periods per year, which matches the formula in the federal Truth
+              in Savings rules (Regulation DD).
             </p>
 
             <h3 className="text-xl font-semibold text-text-primary mb-2">

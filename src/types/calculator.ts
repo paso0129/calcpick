@@ -21,6 +21,12 @@ export interface CompoundInterestResult {
   finalBalance: number;
   totalContributions: number;
   totalInterest: number;
+  /** Annual percentage yield, %. */
+  apy: number;
+  /** Nominal annual rate, %. */
+  nominalRate: number;
+  /** Final balance in today's dollars; null when no inflation rate is entered. */
+  realBalance: number | null;
   yearlyBreakdown: {
     year: number;
     balance: number;

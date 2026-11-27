@@ -40,7 +40,7 @@ export const PAGE_LAST_MODIFIED: Readonly<Record<string, string>> = {
   '/calculator/auto-loan': '2026-11-27',
   '/calculator/personal-loan': '2026-11-27',
   '/calculator/student-loan': '2026-06-30',
-  '/calculator/compound-interest': '2026-06-30',
+  '/calculator/compound-interest': '2026-11-27',
   '/calculator/debt-payoff': '2026-06-30',
   '/calculator/tip': '2026-11-26',
   '/calculator/percentage': '2026-11-26',

@@ -146,3 +146,67 @@ describe('calculateCompoundInterest', () => {
     expect(result.totalContributions).toBeCloseTo(5000, 2);
   });
 });
+
+describe('compound interest: APY, timing, semiannual, inflation', () => {
+  const base = { initialInvestment: 10000, monthlyContribution: 500, annualRate: 7, years: 20, compoundFrequency: 12 };
+  const round2 = (n: number) => Math.round(n * 100) / 100;
+
+  it('start-of-month contributions (current behavior): $302,370.09', () => {
+    expect(round2(calculateCompoundInterest(base).finalBalance)).toBe(302370.09);
+  });
+
+  it('end-of-month contributions: $300,850.72', () => {
+    expect(round2(calculateCompoundInterest({ ...base, contributionTiming: 'end' }).finalBalance)).toBe(300850.72);
+  });
+
+  it('semiannual compounding earns interest: $302,121.21', () => {
+    const r = calculateCompoundInterest({ ...base, compoundFrequency: 2 });
+    expect(round2(r.finalBalance)).toBe(302121.21);
+    expect(r.totalInterest).toBeGreaterThan(0);
+  });
+
+  it('reports APY: 5% monthly 5.1162%, daily 5.1267%', () => {
+    const monthly = calculateCompoundInterest({ ...base, annualRate: 5, compoundFrequency: 12 });
+    const daily = calculateCompoundInterest({ ...base, annualRate: 5, compoundFrequency: 365 });
+    expect(monthly.apy).toBeCloseTo(5.1162, 4);
+    expect(daily.apy).toBeCloseTo(5.1267, 4);
+    expect(monthly.nominalRate).toBe(5);
+  });
+
+  it('APY input: 4.5% APY daily is 4.4020% nominal and grows exactly to P(1+apy) in a year', () => {
+    const r = calculateCompoundInterest({
+      initialInvestment: 10000, monthlyContribution: 0, annualRate: 4.5, years: 1, compoundFrequency: 365, rateType: 'apy',
+    });
+    expect(r.nominalRate).toBeCloseTo(4.402, 3);
+    expect(r.apy).toBeCloseTo(4.5, 10);
+    expect(r.finalBalance).toBeCloseTo(10450, 6);
+  });
+
+  it('APY → nominal → APY round-trips for every frequency', () => {
+    [1, 2, 4, 12, 365].forEach((n) => {
+      const r = calculateCompoundInterest({ ...base, annualRate: 6, compoundFrequency: n, rateType: 'apy' });
+      expect(r.apy).toBeCloseTo(6, 10);
+    });
+  });
+
+  it('annual compounding: APY equals nominal', () => {
+    expect(calculateCompoundInterest({ ...base, compoundFrequency: 1 }).apy).toBeCloseTo(7, 10);
+  });
+
+  it('APY 0% gives nominal 0%', () => {
+    expect(calculateCompoundInterest({ ...base, annualRate: 0, rateType: 'apy' }).nominalRate).toBe(0);
+  });
+
+  it('inflation-adjusted balance only when a rate is entered', () => {
+    const r = calculateCompoundInterest({ ...base, inflationRate: 3 });
+    expect(r.realBalance).toBeCloseTo(r.finalBalance / Math.pow(1.03, 20), 6);
+    expect(calculateCompoundInterest(base).realBalance).toBeNull();
+    expect(calculateCompoundInterest({ ...base, inflationRate: null }).realBalance).toBeNull();
+  });
+
+  it('with no monthly contribution, timing does not matter', () => {
+    const a = calculateCompoundInterest({ ...base, monthlyContribution: 0 });
+    const b = calculateCompoundInterest({ ...base, monthlyContribution: 0, contributionTiming: 'end' });
+    expect(a.finalBalance).toBeCloseTo(b.finalBalance, 8);
+  });
+});
