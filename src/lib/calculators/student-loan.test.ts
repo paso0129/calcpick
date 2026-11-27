@@ -128,3 +128,41 @@ describe('student loan cent rules', () => {
     });
   });
 });
+
+describe('student loan extra payments', () => {
+  it('standard plan: extra payment shortens payoff and saves interest', () => {
+    const plain = calculateStudentLoan({ loanAmount: 30000, interestRate: 6, plan: 'standard' });
+    const extra = calculateStudentLoan({ loanAmount: 30000, interestRate: 6, plan: 'standard', extraMonthly: 100 });
+    expect(plain.payoffMonths).toBe(120);
+    expect(plain.interestSaved).toBe(0);
+    expect(extra.payoffMonths).toBeLessThan(120);
+    expect(extra.interestSaved).toBeGreaterThan(0);
+    expect(extra.interestSaved).toBeCloseTo(plain.totalInterest - extra.totalInterest, 2);
+    expect(extra.schedule[extra.schedule.length - 1].balance).toBe(0);
+  });
+
+  it('graduated plan: extra goes to principal each month', () => {
+    const plain = calculateStudentLoan({ loanAmount: 40000, interestRate: 6, plan: 'graduated' });
+    const extra = calculateStudentLoan({ loanAmount: 40000, interestRate: 6, plan: 'graduated', extraMonthly: 150 });
+    expect(extra.payoffMonths).toBeLessThan(plain.payoffMonths);
+    expect(extra.totalInterest).toBeLessThan(plain.totalInterest);
+    expect(extra.schedule[extra.schedule.length - 1].balance).toBe(0);
+  });
+
+  it('extra larger than the balance ends in one month', () => {
+    const r = calculateStudentLoan({ loanAmount: 1000, interestRate: 5, plan: 'graduated', extraMonthly: 5000 });
+    expect(r.payoffMonths).toBe(1);
+  });
+
+  it('compareStudentLoanPlans passes extra to every plan', () => {
+    compareStudentLoanPlans(25000, 6, 100).forEach((p) => expect(p.interestSaved).toBeGreaterThan(0));
+  });
+});
+
+describe('student loan monthly payment with extra', () => {
+  it('monthlyPayment stays the scheduled payment', () => {
+    const plain = calculateStudentLoan({ loanAmount: 30000, interestRate: 6, plan: 'standard' });
+    const extra = calculateStudentLoan({ loanAmount: 30000, interestRate: 6, plan: 'standard', extraMonthly: 100 });
+    expect(extra.monthlyPayment).toBe(plain.monthlyPayment);
+  });
+});

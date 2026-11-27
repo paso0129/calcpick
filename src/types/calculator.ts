@@ -61,6 +61,9 @@ export interface StudentLoanResult {
   monthlyPayment: number;
   totalPayment: number;
   totalInterest: number;
+  payoffMonths: number;
+  /** Interest saved by extra payments versus the same plan without them. */
+  interestSaved: number;
   schedule: AmortizationRow[];
 }
 

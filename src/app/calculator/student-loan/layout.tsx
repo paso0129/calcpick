@@ -3,7 +3,7 @@ import { SITE_URL } from '@/lib/constants';
 
 const TITLE = 'Student Loan Calculator - Repayment Plans';
 const DESCRIPTION =
-  'Free student loan calculator. Compare standard, graduated, and income-driven repayment plans. Estimate monthly payment, total interest, and payoff date.';
+  'Free student loan calculator. Compare standard, extended, and graduated repayment plans. Estimate your monthly payment, total interest, and total cost.';
 const CANONICAL = `${SITE_URL}/calculator/student-loan`;
 
 export const metadata: Metadata = {

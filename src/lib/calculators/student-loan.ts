@@ -8,6 +8,7 @@ interface StudentLoanInput {
   loanAmount: number;
   interestRate: number; // annual %
   plan: StudentLoanPlan;
+  extraMonthly?: number;
 }
 
 const PLAN_MONTHS: Record<StudentLoanPlan, number> = {
@@ -28,7 +29,7 @@ const GRADUATED_STEP_FACTOR = 0.2;
 const GRADUATED_STEP_MONTHS = 24;
 
 /** Graduated plan stays outside the shared core: its payment changes every 2 years. */
-function graduatedSchedule(principalCents: number, annualRatePercent: number): AmortizationRow[] {
+function graduatedSchedule(principalCents: number, annualRatePercent: number, extraCents: number): AmortizationRow[] {
   const numPayments = PLAN_MONTHS.graduated;
   const r = monthlyRateOf(annualRatePercent);
   const basePayment = levelPaymentCents(principalCents, annualRatePercent, numPayments) * GRADUATED_START_FACTOR;
@@ -39,9 +40,10 @@ function graduatedSchedule(principalCents: number, annualRatePercent: number): A
     const period = Math.floor((month - 1) / GRADUATED_STEP_MONTHS);
     const interest = roundCents(balance * r);
     const planned = roundCents(basePayment * (1 + period * GRADUATED_STEP_FACTOR));
-    const principalPaid = month === numPayments
+    const scheduled = month === numPayments
       ? balance
       : Math.min(Math.max(0, planned - interest), balance);
+    const principalPaid = scheduled + Math.min(extraCents, balance - scheduled);
     balance -= principalPaid;
     schedule.push({
       month,
@@ -54,33 +56,42 @@ function graduatedSchedule(principalCents: number, annualRatePercent: number): A
   return schedule;
 }
 
-function planSchedule(input: StudentLoanInput, principalCents: number): AmortizationRow[] {
-  if (input.plan === 'graduated') return graduatedSchedule(principalCents, input.interestRate);
+function planSchedule(input: StudentLoanInput, principalCents: number, extraCents: number): AmortizationRow[] {
+  if (input.plan === 'graduated') return graduatedSchedule(principalCents, input.interestRate, extraCents);
   return amortize({
     principalCents,
     annualRatePercent: input.interestRate,
     termMonths: PLAN_MONTHS[input.plan],
     method: 'levelPayment',
-    extraMonthlyCents: 0,
+    extraMonthlyCents: extraCents,
   }).schedule;
+}
+
+function sumPaidCents(schedule: readonly AmortizationRow[]): number {
+  return schedule.reduce((sum, row) => sum + toCents(row.payment), 0);
 }
 
 export function calculateStudentLoan(input: StudentLoanInput): StudentLoanResult {
   const principalCents = toCents(input.loanAmount);
-  const schedule = planSchedule(input, principalCents);
-  const totalPaidCents = schedule.reduce((sum, row) => sum + toCents(row.payment), 0);
+  const extraCents = Math.max(0, toCents(input.extraMonthly ?? 0));
+  const baseSchedule = planSchedule(input, principalCents, 0);
+  const schedule = extraCents > 0 ? planSchedule(input, principalCents, extraCents) : baseSchedule;
+  const totalPaidCents = sumPaidCents(schedule);
 
   return {
     plan: PLAN_NAMES[input.plan],
-    monthlyPayment: schedule[0]?.payment ?? 0,
+    /** Scheduled payment, without extra. */
+    monthlyPayment: baseSchedule[0]?.payment ?? 0,
     totalPayment: toDollars(totalPaidCents),
     totalInterest: toDollars(totalPaidCents - principalCents),
+    payoffMonths: schedule.length,
+    interestSaved: toDollars(sumPaidCents(baseSchedule) - totalPaidCents),
     schedule,
   };
 }
 
-export function compareStudentLoanPlans(loanAmount: number, interestRate: number): StudentLoanResult[] {
+export function compareStudentLoanPlans(loanAmount: number, interestRate: number, extraMonthly = 0): StudentLoanResult[] {
   return (['standard', 'extended', 'graduated'] as const).map(plan =>
-    calculateStudentLoan({ loanAmount, interestRate, plan })
+    calculateStudentLoan({ loanAmount, interestRate, plan, extraMonthly })
   );
 }

@@ -3,6 +3,8 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import NumberInput from '@/components/calculator/NumberInput';
 import ResultCard from '@/components/calculator/ResultCard';
+import AdvancedOptions from '@/components/calculator/AdvancedOptions';
+import Notice from '@/components/calculator/Notice';
 import ComparisonPanel from '@/components/calculator/ComparisonPanel';
 import AmortizationTable from '@/components/calculator/AmortizationTable';
 import PaymentChart from '@/components/calculator/PaymentChart';
@@ -16,9 +18,16 @@ import { calculateStudentLoan, compareStudentLoanPlans } from '@/lib/calculators
 import { formatCurrency } from '@/lib/format';
 import { SITE_URL } from '@/lib/constants';
 import { buildShareUrl, getParamNumber, getParamString } from '@/lib/share';
+import { formatWholeDollars } from '@/lib/format';
+import { termSubtext } from '@/lib/loan-text';
+import { compactParams, readNumber } from '@/lib/calculators/option-params';
+
+const EXTRA_RANGE = { min: 0, max: 10_000 };
 import { trackCalculatorUse } from '@/lib/analytics';
 
 type RepaymentPlan = 'standard' | 'extended' | 'graduated';
+
+const PLAN_MONTHS: Record<RepaymentPlan, number> = { standard: 120, extended: 300, graduated: 120 };
 
 const PLAN_OPTIONS: { value: RepaymentPlan; label: string }[] = [
   { value: 'standard', label: 'Standard 10yr' },
@@ -65,6 +74,8 @@ export default function StudentLoanCalculatorPage() {
   const [loanAmount, setLoanAmount] = useState(35000);
   const [interestRate, setInterestRate] = useState(5.5);
   const [plan, setPlan] = useState<RepaymentPlan>('standard');
+  const [extraMonthly, setExtraMonthly] = useState(0);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [tracked, setTracked] = useState(false);
 
   useEffect(() => {
@@ -75,16 +86,21 @@ export default function StudentLoanCalculatorPage() {
     if (la !== null) setLoanAmount(la);
     if (ir !== null) setInterestRate(ir);
     if (p === 'standard' || p === 'extended' || p === 'graduated') setPlan(p);
+    const xp = readNumber(params, 'xp', 0, EXTRA_RANGE);
+    setExtraMonthly(xp);
+    if (xp > 0) setOptionsOpen(true);
   }, []);
 
   const getShareUrl = useCallback(
-    () => buildShareUrl('/calculator/student-loan', { la: loanAmount, ir: interestRate, plan }),
-    [loanAmount, interestRate, plan]
+    () => buildShareUrl('/calculator/student-loan', {
+      la: loanAmount, ir: interestRate, plan, ...compactParams([['xp', extraMonthly, 0]]),
+    }),
+    [loanAmount, interestRate, plan, extraMonthly]
   );
 
   const result = useMemo(
-    () => calculateStudentLoan({ loanAmount, interestRate, plan }),
-    [loanAmount, interestRate, plan]
+    () => calculateStudentLoan({ loanAmount, interestRate, plan, extraMonthly }),
+    [loanAmount, interestRate, plan, extraMonthly]
   );
 
   useEffect(() => {
@@ -96,8 +112,8 @@ export default function StudentLoanCalculatorPage() {
   }, [result.monthlyPayment, tracked]);
 
   const allPlans = useMemo(
-    () => compareStudentLoanPlans(loanAmount, interestRate),
-    [loanAmount, interestRate]
+    () => compareStudentLoanPlans(loanAmount, interestRate, extraMonthly),
+    [loanAmount, interestRate, extraMonthly]
   );
 
   const lowestMonthly = Math.min(...allPlans.map((p) => p.monthlyPayment));
@@ -178,6 +194,23 @@ export default function StudentLoanCalculatorPage() {
                   ))}
                 </div>
               </div>
+
+              <AdvancedOptions
+                open={optionsOpen}
+                onToggle={setOptionsOpen}
+                summary={extraMonthly > 0 ? `Extra ${formatWholeDollars(extraMonthly)}/mo` : ''}
+              >
+                <NumberInput
+                  label="Extra Monthly Payment"
+                  value={extraMonthly}
+                  onChange={setExtraMonthly}
+                  min={0}
+                  max={EXTRA_RANGE.max}
+                  step={25}
+                  prefix="$"
+                  helpText="Added to principal every month."
+                />
+              </AdvancedOptions>
             </CalculatorForm>
           </div>
 
@@ -190,11 +223,12 @@ export default function StudentLoanCalculatorPage() {
                   label: 'Monthly Payment',
                   value: formatCurrency(result.monthlyPayment),
                   highlight: true,
-                  subtext: plan === 'graduated' ? 'Starting payment' : undefined,
+                  subtext: plan === 'graduated' ? 'Starting payment, estimate' : undefined,
                 },
                 {
                   label: 'Total Interest',
                   value: formatCurrency(result.totalInterest),
+                  subtext: extraMonthly > 0 ? termSubtext(PLAN_MONTHS[plan], result.payoffMonths) : undefined,
                 },
                 {
                   label: 'Total Cost',
@@ -206,6 +240,13 @@ export default function StudentLoanCalculatorPage() {
                 },
               ]}
             />
+
+            {result.interestSaved > 0 && (
+              <Notice kind="status">
+                Extra payments save {formatCurrency(result.interestSaved)} in interest. Paid off
+                in {Math.floor(result.payoffMonths / 12)}y {result.payoffMonths % 12}m.
+              </Notice>
+            )}
 
             <AdSense slot="sidebar" variant="sidebar" />
           </div>
