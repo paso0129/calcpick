@@ -45,3 +45,8 @@ export function compactParams(entries: readonly (readonly [string, ParamValue, P
       .map(([key, value]) => [key, typeof value === 'boolean' ? (value ? 1 : 0) : value as string | number]),
   );
 }
+
+/** Clamp a finite number into [min, max]. */
+export function clampToRange(value: number, range: Range): number {
+  return Math.min(range.max, Math.max(range.min, value));
+}

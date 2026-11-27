@@ -1,14 +1,10 @@
 import Notice from './Notice';
 
 export interface NoticeItem {
-  /** Stable key (e.g. a debt id). */
+  /** Stable key for the kind of notice (e.g. 'pmi-missing', a debt id), never the text itself,
+   *  so a notice whose numbers change is updated in place instead of re-created. */
   id: string;
   text: string;
-}
-
-/** Plain messages keyed by their own text, for lists without duplicates. */
-export function noticesFrom(messages: readonly string[]): NoticeItem[] {
-  return messages.map((text) => ({ id: text, text }));
 }
 
 interface NoticeRegionProps {

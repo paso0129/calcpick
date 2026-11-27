@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import NumberInput from '@/components/calculator/NumberInput';
 import ResultCard from '@/components/calculator/ResultCard';
 import AdvancedOptions from '@/components/calculator/AdvancedOptions';
-import NoticeRegion, { noticesFrom } from '@/components/calculator/NoticeRegion';
+import NoticeRegion from '@/components/calculator/NoticeRegion';
 import ComparisonPanel from '@/components/calculator/ComparisonPanel';
 import AmortizationTable from '@/components/calculator/AmortizationTable';
 import PaymentChart from '@/components/calculator/PaymentChart';
@@ -245,7 +245,12 @@ export default function StudentLoanCalculatorPage() {
                 ]}
               />
 
-              <NoticeRegion kind="status" live spacing="above" notices={noticesFrom(savingsMessage ? [savingsMessage] : [])} />
+              <NoticeRegion
+                kind="status"
+                live={false}
+                spacing="above"
+                notices={savingsMessage ? [{ id: 'extra-savings', text: savingsMessage }] : []}
+              />
             </div>
 
             <AdSense slot="sidebar" variant="sidebar" />

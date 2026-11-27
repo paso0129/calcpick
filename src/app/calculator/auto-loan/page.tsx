@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import NumberInput from '@/components/calculator/NumberInput';
 import BalancedResultCard from '@/components/calculator/BalancedResultCard';
 import AdvancedOptions from '@/components/calculator/AdvancedOptions';
-import NoticeRegion, { noticesFrom } from '@/components/calculator/NoticeRegion';
+import NoticeRegion from '@/components/calculator/NoticeRegion';
 import AmortizationTable from '@/components/calculator/AmortizationTable';
 import PaymentChart from '@/components/calculator/PaymentChart';
 import CalculatorForm from '@/components/calculator/CalculatorForm';
@@ -14,7 +14,6 @@ import { WebApplicationJsonLd, FAQJsonLd, BreadcrumbJsonLd } from '@/components/
 import AdSense from '@/components/ads/AdSense';
 import RelatedCalculators from '@/components/RelatedCalculators';
 import { calculateAutoLoan } from '@/lib/calculators/auto-loan';
-import { formatCurrency } from '@/lib/format';
 import { SITE_URL } from '@/lib/constants';
 import { buildShareUrl, getParamNumber } from '@/lib/share';
 import { trackCalculatorUse } from '@/lib/analytics';
@@ -33,6 +32,10 @@ import { FAQ_ITEMS } from './faq';
 
 const LOAN_TERMS = [36, 48, 60, 72, 84];
 const NO_LOAN_MESSAGE = 'No loan needed — your down payment and trade-in cover the out-the-door price.';
+// No dollar amount here: this live warning should be read once, not on every keystroke.
+// The amounts are in the Price Breakdown (trade-in value and amount owed).
+const NEGATIVE_EQUITY_MESSAGE =
+  'You owe more on your trade-in than it is worth. The difference is added to the new loan (see Price Breakdown).';
 const PAGE_DESCRIPTION =
   'Free car payment calculator with sales tax, fees, rebates, and trade-in. See your out-the-door price, amount financed, and monthly auto loan payment, even if you still owe on your trade-in.';
 
@@ -106,9 +109,6 @@ export default function AutoLoanCalculatorPage() {
     }
   }, [result.monthlyPayment, loanAmount, tracked]);
 
-  const negativeEquityMessage = result.negativeEquity > 0
-    ? `You owe ${formatCurrency(result.negativeEquity)} more than your trade-in is worth. That amount is added to the new loan.`
-    : null;
   const resultItems = buildAutoLoanResultItems(result, loanTerm, interestRate, options.salesTaxRate !== null);
 
   return (
@@ -232,14 +232,14 @@ export default function AutoLoanCalculatorPage() {
                 kind="alert"
                 live
                 spacing="below"
-                notices={noticesFrom(result.noLoanNeeded ? [NO_LOAN_MESSAGE] : [])}
+                notices={result.noLoanNeeded ? [{ id: 'no-loan', text: NO_LOAN_MESSAGE }] : []}
               />
               <BalancedResultCard title="Your Auto Loan Summary" items={resultItems} />
               <NoticeRegion
                 kind="status"
                 live
                 spacing="above"
-                notices={noticesFrom(negativeEquityMessage ? [negativeEquityMessage] : [])}
+                notices={result.negativeEquity > 0 ? [{ id: 'negative-equity', text: NEGATIVE_EQUITY_MESSAGE }] : []}
               />
             </div>
             <PriceBreakdown

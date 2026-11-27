@@ -1,20 +1,21 @@
 import { describe, it, expect } from 'vitest';
 import { calculateDebtPayoff } from '@/lib/calculators/debt-payoff';
-import { buildComparisonItems, buildDebtResultItems } from './results';
+import { buildComparisonItems, buildDebtResultItems, comparisonFootnote } from './results';
 
 const neverCard = { id: '1', name: 'Store card', balance: 10000, rate: 24, minPayment: 200 };
 const visa = { id: '1', name: 'Visa', balance: 5000, rate: 18.99, minPayment: 100 };
 const loan = { id: '2', name: 'Loan', balance: 10000, rate: 8.5, minPayment: 250 };
 
 describe('buildComparisonItems', () => {
-  it('unpaid: months and date say "Not paid off", totals are marked first 30 years, no checks', () => {
+  it('unpaid: months and date say "Not paid off", totals stay plain numbers with a footnote, no checks', () => {
     const s = calculateDebtPayoff([neverCard], 0, 'snowball');
     const a = calculateDebtPayoff([neverCard], 0, 'avalanche');
     const items = buildComparisonItems(s, a);
     const byLabel = Object.fromEntries(items.map((i) => [i.label, i]));
     expect(byLabel['Months to Payoff'].values).toEqual(['Not paid off', 'Not paid off']);
     expect(byLabel['Payoff Date'].values).toEqual(['Not paid off', 'Not paid off']);
-    expect(byLabel['Total Interest'].values[0]).toMatch(/ \(first 30 years\)$/);
+    expect(byLabel['Total Interest'].values[0]).toMatch(/^\$[\d,]+\.\d{2}$/);
+    expect(comparisonFootnote(s, a)).toBe('Not paid off: Total Interest and Total Payment cover the first 30 years (360 months) only.');
     items.forEach((i) => expect(i.highlight).toBeUndefined());
   });
 
@@ -22,6 +23,7 @@ describe('buildComparisonItems', () => {
     const s = calculateDebtPayoff([visa], 0, 'snowball');
     const a = calculateDebtPayoff([visa], 0, 'avalanche');
     buildComparisonItems(s, a).forEach((i) => expect(i.highlight).toBeUndefined());
+    expect(comparisonFootnote(s, a)).toBeNull();
   });
 
   it('the better strategy gets the check when they differ', () => {

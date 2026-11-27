@@ -2,6 +2,7 @@ import { DebtRatios, LoanType, MortgageResult } from '@/lib/calculators/mortgage
 import { formatCurrency, formatWholeDollars } from '@/lib/format';
 import { monthWithYear } from '@/lib/loan-text';
 import { ConformingNotice } from '@/lib/rules/mortgage-rule-lookups';
+import { NoticeItem } from '@/components/calculator/NoticeRegion';
 
 const PMI_ASSUMPTION =
   'Assumes you stay current on payments. "Original value" is the lower of the purchase price and the appraised value; this estimate uses the purchase price.';
@@ -15,12 +16,12 @@ export interface MissingCosts {
 }
 
 /** Shown above the result card: costs left out of the total because a rate is blank. */
-export function missingCostMessages(missing: MissingCosts): string[] {
+export function missingCostMessages(missing: MissingCosts): NoticeItem[] {
   return [
-    missing.pmi ? 'PMI not included — enter your rate under More options.' : null,
-    missing.fhaMip ? 'FHA MIP not included — enter your rates under More options.' : null,
-    missing.vaFee ? 'VA funding fee not included — enter the rate from your Loan Estimate.' : null,
-  ].filter((m): m is string => m !== null);
+    missing.pmi ? { id: 'pmi-missing', text: 'PMI not included — enter your rate under More options.' } : null,
+    missing.fhaMip ? { id: 'fha-missing', text: 'FHA MIP not included — enter your rates under More options.' } : null,
+    missing.vaFee ? { id: 'va-missing', text: 'VA funding fee not included — enter the rate from your Loan Estimate.' } : null,
+  ].filter((m): m is NoticeItem => m !== null);
 }
 
 export interface InfoContext {
@@ -44,19 +45,20 @@ function fhaMessage({ result, loanType, fhaTableUsable }: InfoContext): string |
 }
 
 /** Shown below the result card: extra-payment savings, PMI end, FHA, limits, ratios. */
-export function infoMessages(ctx: InfoContext): string[] {
+export function infoMessages(ctx: InfoContext): NoticeItem[] {
   const { result, conforming, ratios } = ctx;
-  return [
-    result.monthsSavedByExtra > 0
+  const items: [string, string | null][] = [
+    ['extra-savings', result.monthsSavedByExtra > 0
       ? `Extra payments save ${formatCurrency(result.interestSavedByExtra)} in interest and ${result.monthsSavedByExtra} months.`
-      : null,
-    pmiEndMessage(ctx),
-    fhaMessage(ctx),
-    conforming
+      : null],
+    ['pmi-end', pmiEndMessage(ctx)],
+    ['fha-estimate', fhaMessage(ctx)],
+    ['conforming-limit', conforming
       ? `Above the ${conforming.year} baseline conforming limit (${formatWholeDollars(conforming.limit)}). Limits are higher in some counties.`
-      : null,
-    ratios
+      : null],
+    ['debt-ratios', ratios
       ? `Housing ratio ${ratios.housingPercent.toFixed(1)}% · Total debt ratio ${ratios.totalPercent.toFixed(1)}%. ${RATIO_EXPLANATION}`
-      : null,
-  ].filter((m): m is string => m !== null);
+      : null],
+  ];
+  return items.flatMap(([id, text]) => (text === null ? [] : [{ id, text }]));
 }

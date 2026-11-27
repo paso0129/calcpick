@@ -5,7 +5,7 @@ import NumberInput from '@/components/calculator/NumberInput';
 import BalancedResultCard from '@/components/calculator/BalancedResultCard';
 import AdvancedOptions from '@/components/calculator/AdvancedOptions';
 import ComparisonPanel from '@/components/calculator/ComparisonPanel';
-import NoticeRegion, { noticesFrom } from '@/components/calculator/NoticeRegion';
+import NoticeRegion from '@/components/calculator/NoticeRegion';
 import AmortizationTable from '@/components/calculator/AmortizationTable';
 import PaymentChart from '@/components/calculator/PaymentChart';
 import CalculatorForm from '@/components/calculator/CalculatorForm';
@@ -128,12 +128,16 @@ export default function PersonalLoanCalculator() {
     feeDeducted: options.feeMode === 'deducted',
   });
   const noExtraResult = isFixed ? fixedResult : levelResult;
-  const statusMessages = [
-    showFee ? APR_NOTE : null,
+  // Information with amounts: shown, not announced (only warnings use a live region).
+  const infoNotices = [
+    showFee ? { id: 'apr-note', text: APR_NOTE } : null,
     result.payoffMonths < loanTerm
-      ? `Extra payments save ${formatCurrency(noExtraResult.totalInterest - result.totalInterest)} in interest and ${loanTerm - result.payoffMonths} months.`
+      ? {
+        id: 'extra-savings',
+        text: `Extra payments save ${formatCurrency(noExtraResult.totalInterest - result.totalInterest)} in interest and ${loanTerm - result.payoffMonths} months.`,
+      }
       : null,
-  ].filter((m): m is string => m !== null);
+  ].filter((n): n is { id: string; text: string } => n !== null);
   const lowerInterestIndex = fixedResult.totalInterest < levelResult.totalInterest ? 1 : 0;
 
   return (
@@ -231,7 +235,7 @@ export default function PersonalLoanCalculator() {
             {/* Results */}
             <div>
               <BalancedResultCard title="Loan Summary" items={resultItems} />
-              <NoticeRegion kind="status" live spacing="above" notices={noticesFrom(statusMessages)} />
+              <NoticeRegion kind="status" live={false} spacing="above" notices={infoNotices} />
             </div>
             {isFixed && (
               <ComparisonPanel

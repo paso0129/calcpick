@@ -23,8 +23,11 @@ function lowerIndex(a: number, b: number): number | undefined {
   return ac < bc ? 0 : 1;
 }
 
-function money(result: DebtPayoffResult, value: number): string {
-  return isUnpaid(result) ? `${formatCurrency(value)} (${FIRST_30_YEARS})` : formatCurrency(value);
+/** Below the table when a plan doesn't pay off: its totals only cover the 360-month cap. */
+export function comparisonFootnote(snowball: DebtPayoffResult, avalanche: DebtPayoffResult): string | null {
+  return isUnpaid(snowball) || isUnpaid(avalanche)
+    ? `${NOT_PAID_OFF}: Total Interest and Total Payment cover the ${FIRST_30_YEARS} (360 months) only.`
+    : null;
 }
 
 /** Snowball vs avalanche rows. When either plan doesn't pay off, nothing gets a check. */
@@ -38,12 +41,12 @@ export function buildComparisonItems(snowball: DebtPayoffResult, avalanche: Debt
   return [
     {
       label: 'Total Interest',
-      values: [money(snowball, snowball.totalInterest), money(avalanche, avalanche.totalInterest)],
+      values: [formatCurrency(snowball.totalInterest), formatCurrency(avalanche.totalInterest)],
       highlight: pick(snowball.totalInterest, avalanche.totalInterest),
     },
     {
       label: 'Total Payment',
-      values: [money(snowball, snowball.totalPayment), money(avalanche, avalanche.totalPayment)],
+      values: [formatCurrency(snowball.totalPayment), formatCurrency(avalanche.totalPayment)],
       highlight: pick(snowball.totalPayment, avalanche.totalPayment),
     },
     { label: 'Months to Payoff', values: [months(snowball), months(avalanche)], highlight: monthsHighlight },

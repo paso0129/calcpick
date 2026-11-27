@@ -36,3 +36,12 @@ describe('option params', () => {
     ])).toEqual({ b: 5, d: 1, e: 'fha' });
   });
 });
+
+describe('clampToRange', () => {
+  it('clamps to the bounds', async () => {
+    const { clampToRange } = await import('./option-params');
+    expect(clampToRange(-1, { min: 0, max: 10 })).toBe(0);
+    expect(clampToRange(11, { min: 0, max: 10 })).toBe(10);
+    expect(clampToRange(5, { min: 0, max: 10 })).toBe(5);
+  });
+});

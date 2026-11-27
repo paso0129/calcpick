@@ -10,11 +10,12 @@ export function buildShareUrl(pathname: string, params: Record<string, string | 
   return `${SITE_URL}${pathname}?${sp.toString()}`;
 }
 
+/** A finite number from the URL, or null (missing, empty, NaN, Infinity). */
 export function getParamNumber(params: URLSearchParams, key: string): number | null {
   const v = params.get(key);
-  if (v === null) return null;
+  if (v === null || v.trim() === '') return null;
   const n = Number(v);
-  return isNaN(n) ? null : n;
+  return Number.isFinite(n) ? n : null;
 }
 
 export function getParamString(params: URLSearchParams, key: string): string | null {

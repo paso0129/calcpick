@@ -4,8 +4,9 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import ResultCard from '@/components/calculator/ResultCard';
 import NoticeRegion from '@/components/calculator/NoticeRegion';
 import { unpaidDebtMessage } from './unpaid-message';
-import { buildComparisonItems, buildDebtResultItems } from './results';
-import { finiteOrZero } from '@/lib/money';
+import { buildComparisonItems, buildDebtResultItems, comparisonFootnote } from './results';
+import { clampToRange } from '@/lib/calculators/option-params';
+import { DEBT_RANGES, debtsFromShare } from './share-debts';
 import ComparisonPanel from '@/components/calculator/ComparisonPanel';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
@@ -90,17 +91,11 @@ export default function DebtPayoffCalculatorPage() {
     const params = new URLSearchParams(window.location.search);
     const ep = getParamNumber(params, 'ep');
     const s = getParamString(params, 's');
-    const d = getParamJson<{ n: string; b: number; r: number; m: number }[]>(params, 'debts');
-    if (ep !== null) setExtraPayment(ep);
+    const d = getParamJson<unknown>(params, 'debts');
+    if (ep !== null) setExtraPayment(clampToRange(ep, DEBT_RANGES.extraPayment));
     if (s === 'avalanche' || s === 'snowball') setStrategy(s);
     if (d && Array.isArray(d) && d.length > 0) {
-      const loaded = d.map((item, i) => ({
-        id: String(i + 1),
-        name: item.n || '',
-        balance: finiteOrZero(item.b),
-        rate: finiteOrZero(item.r),
-        minPayment: finiteOrZero(item.m),
-      }));
+      const loaded = debtsFromShare(d);
       setDebts(loaded);
       nextId = loaded.length + 1;
     }
@@ -200,6 +195,8 @@ export default function DebtPayoffCalculatorPage() {
     if (!avalancheResult || !snowballResult) return [];
     return buildComparisonItems(snowballResult, avalancheResult);
   }, [avalancheResult, snowballResult]);
+
+  const comparisonNote = avalancheResult && snowballResult ? comparisonFootnote(snowballResult, avalancheResult) : null;
 
   // Selected strategy result card items
   const resultItems = useMemo(() => {
@@ -446,6 +443,7 @@ export default function DebtPayoffCalculatorPage() {
                 headers={['Snowball', 'Avalanche']}
                 items={comparisonItems}
               />
+              {comparisonNote && <p className="text-xs text-text-tertiary mt-2">{comparisonNote}</p>}
             </div>
 
             <NoticeRegion kind="alert" live spacing="below" notices={unpaidNotices} />
