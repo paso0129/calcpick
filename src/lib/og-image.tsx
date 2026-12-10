@@ -3,14 +3,21 @@ import { ImageResponse } from 'next/og';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
+// Next 14 served OG images as immutable for a year; Next 16's ImageResponse defaults to
+// `public, max-age=0, must-revalidate`. Restore the old header for images that pages link
+// with a per-build `?hash` (safe to cache forever). Unhashed links keep the default.
+const IMMUTABLE_CACHE_CONTROL = 'public, immutable, no-transform, max-age=31536000';
+
 export function generateOGImage({
   title,
   description,
   icon,
+  isLinkedWithHash = true,
 }: {
   title: string;
   description: string;
   icon?: string;
+  isLinkedWithHash?: boolean;
 }) {
   return new ImageResponse(
     (
@@ -140,6 +147,9 @@ export function generateOGImage({
         </div>
       </div>
     ),
-    { ...size }
+    {
+      ...size,
+      ...(isLinkedWithHash ? { headers: { 'Cache-Control': IMMUTABLE_CACHE_CONTROL } } : {}),
+    }
   );
 }
