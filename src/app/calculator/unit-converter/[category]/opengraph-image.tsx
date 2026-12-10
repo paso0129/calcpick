@@ -5,13 +5,13 @@ import { UNIT_CATEGORIES } from '@/lib/units';
 export { size, contentType };
 export const runtime = 'edge';
 
-export function generateStaticParams() {
-  return Object.keys(UNIT_SEO).map((category) => ({ category }));
-}
+// generateStaticParams removed: Next 16 rejects it alongside the edge runtime
+// (in Next 14 it was already ignored — edge disabled static generation).
 
-export default function Image({ params }: { params: { category: string } }) {
-  const seo = UNIT_SEO[params.category];
-  const cat = UNIT_CATEGORIES.find((c) => c.id === params.category);
+export default async function Image({ params }: { params: Promise<{ category: string }> }) {
+  const { category } = await params;
+  const seo = UNIT_SEO[category];
+  const cat = UNIT_CATEGORIES.find((c) => c.id === category);
 
   return generateOGImage({
     title: seo?.h1 ?? 'Unit Converter',

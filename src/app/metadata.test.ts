@@ -22,8 +22,8 @@ vi.mock('next/font/google', () => ({
   Roboto_Mono: () => ({ variable: 'font-roboto-mono' }),
 }));
 
-// Message of the error thrown by next/navigation notFound().
-const NOT_FOUND = 'NEXT_NOT_FOUND';
+// Digest of the error thrown by next/navigation notFound() (was 'NEXT_NOT_FOUND' before Next 15).
+const NOT_FOUND = 'NEXT_HTTP_ERROR_FALLBACK;404';
 const UNKNOWN_CATEGORY = 'not-a-unit-category';
 
 const staticPages: [string, Metadata][] = [
