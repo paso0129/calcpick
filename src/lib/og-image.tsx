@@ -8,7 +8,31 @@ export const contentType = 'image/png';
 // with a per-build `?hash` (safe to cache forever). Unhashed links keep the default.
 const IMMUTABLE_CACHE_CONTROL = 'public, immutable, no-transform, max-age=31536000';
 
-export function generateOGImage({
+// ImageResponse only bundles Geist Regular, so any bold weight rendered as regular.
+// Ship Geist Regular + Bold (OFL, see ./fonts/OFL.txt); passing `fonts` replaces the default.
+const FONT_FILES = [
+  { url: new URL('./fonts/Geist-Regular.ttf', import.meta.url), weight: 400 },
+  { url: new URL('./fonts/Geist-Bold.ttf', import.meta.url), weight: 700 },
+] as const;
+
+async function loadFont(url: URL): Promise<ArrayBuffer> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`OG font load failed: ${url} (${res.status})`);
+  return res.arrayBuffer();
+}
+
+function loadFonts() {
+  return Promise.all(
+    FONT_FILES.map(async ({ url, weight }) => ({
+      name: 'Geist',
+      data: await loadFont(url),
+      weight,
+      style: 'normal' as const,
+    }))
+  );
+}
+
+export async function generateOGImage({
   title,
   description,
   icon,
@@ -19,6 +43,7 @@ export function generateOGImage({
   icon?: string;
   isLinkedWithHash?: boolean;
 }) {
+  const fonts = await loadFonts();
   return new ImageResponse(
     (
       <div
@@ -30,7 +55,7 @@ export function generateOGImage({
           justifyContent: 'center',
           alignItems: 'center',
           background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)',
-          fontFamily: 'system-ui, sans-serif',
+          fontFamily: 'Geist',
         }}
       >
         {/* Top accent bar */}
@@ -52,7 +77,7 @@ export function generateOGImage({
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            padding: '60px 80px',
+            padding: '0 60px 40px',
             textAlign: 'center',
           }}
         >
@@ -60,8 +85,8 @@ export function generateOGImage({
           {icon && (
             <div
               style={{
-                fontSize: 72,
-                marginBottom: 24,
+                fontSize: 88,
+                marginBottom: 20,
                 display: 'flex',
               }}
             >
@@ -72,11 +97,11 @@ export function generateOGImage({
           {/* Title */}
           <div
             style={{
-              fontSize: icon ? 48 : 56,
-              fontWeight: 800,
+              fontSize: icon ? 68 : 80,
+              fontWeight: 700,
               color: '#f1f5f9',
-              lineHeight: 1.2,
-              marginBottom: 16,
+              lineHeight: 1.15,
+              marginBottom: 20,
               display: 'flex',
             }}
           >
@@ -86,10 +111,10 @@ export function generateOGImage({
           {/* Description */}
           <div
             style={{
-              fontSize: 24,
+              fontSize: 34,
               color: '#94a3b8',
-              lineHeight: 1.5,
-              maxWidth: 800,
+              lineHeight: 1.35,
+              maxWidth: 1060,
               display: 'flex',
             }}
           >
@@ -101,7 +126,7 @@ export function generateOGImage({
         <div
           style={{
             position: 'absolute',
-            bottom: 40,
+            bottom: 36,
             display: 'flex',
             alignItems: 'center',
             gap: 12,
@@ -109,15 +134,15 @@ export function generateOGImage({
         >
           <div
             style={{
-              width: 36,
-              height: 36,
-              borderRadius: 8,
+              width: 48,
+              height: 48,
+              borderRadius: 10,
               background: '#3b82f6',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               color: 'white',
-              fontSize: 18,
+              fontSize: 26,
               fontWeight: 700,
             }}
           >
@@ -125,7 +150,7 @@ export function generateOGImage({
           </div>
           <div
             style={{
-              fontSize: 24,
+              fontSize: 34,
               fontWeight: 700,
               color: '#f1f5f9',
               display: 'flex',
@@ -136,19 +161,20 @@ export function generateOGImage({
           </div>
           <div
             style={{
-              fontSize: 18,
+              fontSize: 26,
               color: '#64748b',
               marginLeft: 8,
               display: 'flex',
             }}
           >
-            Free Financial Calculators
+            Free Online Calculators
           </div>
         </div>
       </div>
     ),
     {
       ...size,
+      fonts,
       ...(isLinkedWithHash ? { headers: { 'Cache-Control': IMMUTABLE_CACHE_CONTROL } } : {}),
     }
   );
