@@ -9,7 +9,8 @@ export const contentType = 'image/png';
 const IMMUTABLE_CACHE_CONTROL = 'public, immutable, no-transform, max-age=31536000';
 
 // ImageResponse only bundles Geist Regular, so any bold weight rendered as regular.
-// Ship Geist Regular + Bold (OFL, see ./fonts/OFL.txt); passing `fonts` replaces the default.
+// Ship Geist Regular + Bold, font version 1.900 from the vercel/geist-font v1.10.0 release zip
+// (OFL, see ./fonts/OFL.txt); passing `fonts` replaces the default.
 const FONT_FILES = [
   { url: new URL('./fonts/Geist-Regular.ttf', import.meta.url), weight: 400 },
   { url: new URL('./fonts/Geist-Bold.ttf', import.meta.url), weight: 700 },
@@ -21,7 +22,20 @@ async function loadFont(url: URL): Promise<ArrayBuffer> {
   return res.arrayBuffer();
 }
 
-function loadFonts() {
+type OgFont = { name: string; data: ArrayBuffer; weight: 400 | 700; style: 'normal' };
+
+// Read once per isolate; a failed read is forgotten so the next request retries.
+let fontsPromise: Promise<OgFont[]> | undefined;
+
+function loadFonts(): Promise<OgFont[]> {
+  fontsPromise ??= readFonts().catch((error: unknown) => {
+    fontsPromise = undefined;
+    throw error;
+  });
+  return fontsPromise;
+}
+
+function readFonts(): Promise<OgFont[]> {
   return Promise.all(
     FONT_FILES.map(async ({ url, weight }) => ({
       name: 'Geist',
