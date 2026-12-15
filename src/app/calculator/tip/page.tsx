@@ -25,6 +25,8 @@ import {
 
 /** Preset buttons: the four most-used tips, one row at every width. Other values go through the slider or input. */
 const TIP_BUTTONS = [15, 18, 20, 25];
+/** Default tip: Toast 2026 Q3 full-service average 19.2%, common guideline 20%. */
+const DEFAULT_TIP_PERCENT = 20;
 /** Rows of the Quick Tip Reference table. */
 const REFERENCE_PERCENTS = [10, 15, 18, 20, 25];
 
@@ -45,7 +47,7 @@ const BREADCRUMB_JSON_LD_ITEMS = [
 
 export default function TipCalculatorPage() {
   const [billAmount, setBillAmount] = useState(85);
-  const [tipPercent, setTipPercent] = useState(18);
+  const [tipPercent, setTipPercent] = useState(DEFAULT_TIP_PERCENT);
   const [splitCount, setSplitCount] = useState(1);
   const [options, setOptions] = useState(DEFAULT_TIP_OPTIONS);
   const [optionsOpen, setOptionsOpen] = useState(false);
