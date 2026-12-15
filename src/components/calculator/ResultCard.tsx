@@ -16,7 +16,8 @@ export default function ResultCard({ items, title }: ResultCardProps) {
       {title && (
         <h3 className="text-lg font-semibold text-text-primary mb-4">{title}</h3>
       )}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+      {/* One column below 320px (folded Galaxy Fold cover screens), where two columns clip currency values. */}
+      <div className="grid grid-cols-1 min-[320px]:grid-cols-2 gap-3 sm:gap-4">
         {items.map((item, index) => (
           <div
             key={index}

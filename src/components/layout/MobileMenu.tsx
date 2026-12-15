@@ -34,7 +34,7 @@ export default function MobileMenu({ open, onClose }: MobileMenuProps) {
   return (
     <div id={MOBILE_MENU_ID} className="fixed inset-0 z-50 lg:hidden">
       <div className="fixed inset-0 bg-black/50" onClick={onClose} />
-      <div className="fixed right-0 top-0 bottom-0 w-72 bg-dark-surface border-l border-dark-border overflow-y-auto">
+      <div className="fixed right-0 top-0 bottom-0 w-72 max-w-full bg-dark-surface border-l border-dark-border overflow-y-auto">
         <div className="flex items-center justify-between p-4 border-b border-dark-border">
           <span className="text-lg font-bold text-text-primary">Menu</span>
           <button
