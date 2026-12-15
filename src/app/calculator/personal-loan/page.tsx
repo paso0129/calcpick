@@ -217,28 +217,34 @@ export default function PersonalLoanCalculator() {
             </CalculatorForm>
           </div>
 
-          {/* Right Column: Results + Sidebar Ad (follows the form on desktop) */}
-          <div className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-            {/* Results */}
-            <div>
-              <BalancedResultCard title="Loan Summary" items={resultItems} />
-              <NoticeRegion kind="status" live={false} spacing="above" notices={infoNotices} />
+          {/* Right Column: Results (sticky on desktop) + Sidebar Ad below.
+              The ad stays outside the sticky block so results never get pushed below the fold,
+              and the flex-1 wrapper stops the sticky block above the ad so they never overlap. */}
+          <div className="flex flex-col gap-6">
+            <div className="lg:flex-1">
+              <div className="space-y-6 lg:sticky lg:top-24">
+                {/* Results */}
+                <div>
+                  <BalancedResultCard title="Loan Summary" items={resultItems} />
+                  <NoticeRegion kind="status" live={false} spacing="above" notices={infoNotices} />
+                </div>
+                {isFixed && (
+                  <ComparisonPanel
+                    title="Level Payment vs Fixed Principal"
+                    headers={['Level payment', 'Fixed principal']}
+                    items={[
+                      { label: 'First payment', values: [formatCurrency(levelResult.firstPayment), formatCurrency(fixedResult.firstPayment)] },
+                      { label: 'Last payment', values: [formatCurrency(levelResult.lastPayment), formatCurrency(fixedResult.lastPayment)] },
+                      {
+                        label: 'Total interest',
+                        values: [formatCurrency(levelResult.totalInterest), formatCurrency(fixedResult.totalInterest)],
+                        highlight: lowerInterestIndex,
+                      },
+                    ]}
+                  />
+                )}
+              </div>
             </div>
-            {isFixed && (
-              <ComparisonPanel
-                title="Level Payment vs Fixed Principal"
-                headers={['Level payment', 'Fixed principal']}
-                items={[
-                  { label: 'First payment', values: [formatCurrency(levelResult.firstPayment), formatCurrency(fixedResult.firstPayment)] },
-                  { label: 'Last payment', values: [formatCurrency(levelResult.lastPayment), formatCurrency(fixedResult.lastPayment)] },
-                  {
-                    label: 'Total interest',
-                    values: [formatCurrency(levelResult.totalInterest), formatCurrency(fixedResult.totalInterest)],
-                    highlight: lowerInterestIndex,
-                  },
-                ]}
-              />
-            )}
             <div className="hidden lg:block">
               <AdSense slot="sidebar" variant="sidebar" format="vertical" />
             </div>
