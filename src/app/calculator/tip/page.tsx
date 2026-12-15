@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useId } from 'react';
 import ResultCard from '@/components/calculator/ResultCard';
+import AdvancedOptions from '@/components/calculator/AdvancedOptions';
+import NumberInput from '@/components/calculator/NumberInput';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
 import { WebApplicationJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd';
@@ -11,8 +13,18 @@ import { formatCurrency } from '@/lib/format';
 import { SITE_URL } from '@/lib/constants';
 import { buildShareUrl, getParamNumber } from '@/lib/share';
 import { trackCalculatorUse } from '@/lib/analytics';
+import {
+  calculateTip,
+  DEFAULT_TIP_OPTIONS,
+  MAX_TAX,
+  parseTipOptions,
+  tipOptionsParams,
+} from '@/lib/calculators/tip';
 
 const TIP_PRESETS = [10, 15, 18, 20, 25];
+
+/** 18.75 → "18.8", 20 → "20" */
+const formatTipPercent = (value: number): string => String(Number(value.toFixed(1)));
 
 const BREADCRUMB_ITEMS = [
   { label: 'Home', href: '/' },
@@ -30,6 +42,9 @@ export default function TipCalculatorPage() {
   const [billAmount, setBillAmount] = useState(85);
   const [tipPercent, setTipPercent] = useState(18);
   const [splitCount, setSplitCount] = useState(1);
+  const [options, setOptions] = useState(DEFAULT_TIP_OPTIONS);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  const roundUpLabelId = useId();
   const [tracked, setTracked] = useState(false);
 
   useEffect(() => {
@@ -40,52 +55,64 @@ export default function TipCalculatorPage() {
     if (b !== null) setBillAmount(b);
     if (t !== null) setTipPercent(t);
     if (s !== null && s >= 1) setSplitCount(s);
+    const parsedOptions = parseTipOptions(params);
+    setOptions(parsedOptions);
+    if (parsedOptions.tax > 0) setOptionsOpen(true);
   }, []);
 
   const getShareUrl = useCallback(
-    () => buildShareUrl('/calculator/tip', { b: billAmount, t: tipPercent, s: splitCount }),
-    [billAmount, tipPercent, splitCount]
+    () => buildShareUrl('/calculator/tip', {
+      b: billAmount, t: tipPercent, s: splitCount, ...tipOptionsParams(options),
+    }),
+    [billAmount, tipPercent, splitCount, options]
   );
 
-  const result = useMemo(() => {
-    const tipAmount = billAmount * (tipPercent / 100);
-    const total = billAmount + tipAmount;
-    const perPerson = total / Math.max(splitCount, 1);
-    const tipPerPerson = tipAmount / Math.max(splitCount, 1);
-    return { tipAmount, total, perPerson, tipPerPerson };
-  }, [billAmount, tipPercent, splitCount]);
+  const tipFor = useCallback(
+    (percent: number) => calculateTip({
+      bill: billAmount, tipPercent: percent, split: splitCount, tax: options.tax, roundUp: options.roundUp,
+    }),
+    [billAmount, splitCount, options]
+  );
+  const result = useMemo(() => tipFor(tipPercent), [tipFor, tipPercent]);
+  const isSplit = splitCount > 1;
 
   useEffect(() => {
     if (tracked) return;
-    if (Number.isFinite(result.tipAmount) && billAmount > 0 && result.tipAmount > 0) {
+    if (Number.isFinite(result.tip) && billAmount > 0 && result.tip > 0) {
       trackCalculatorUse('tip');
       setTracked(true);
     }
-  }, [result.tipAmount, billAmount, tracked]);
+  }, [result.tip, billAmount, tracked]);
 
+  const tipBaseText = `${formatCurrency(result.tipBase)}${options.tax > 0 ? ' before tax' : ''}`;
   const resultItems = [
     {
       label: 'Tip Amount',
-      value: formatCurrency(result.tipAmount),
+      value: formatCurrency(result.tip),
       highlight: true,
-      subtext: `${tipPercent}% of ${formatCurrency(billAmount)}`,
+      subtext: `${formatTipPercent(result.effectivePercent ?? 0)}% of ${tipBaseText}`,
     },
     {
       label: 'Total',
       value: formatCurrency(result.total),
       subtext: 'Bill + Tip',
     },
-    {
-      label: 'Per Person',
-      value: formatCurrency(result.perPerson),
-      highlight: splitCount > 1,
-      subtext: splitCount > 1 ? `Split ${splitCount} ways` : 'Not splitting',
-    },
-    {
-      label: 'Tip Per Person',
-      value: formatCurrency(result.tipPerPerson),
-      subtext: splitCount > 1 ? `${formatCurrency(result.tipPerPerson)} each` : `${tipPercent}%`,
-    },
+    // ponytail: per-person cards only when splitting; with 1 person they repeat Tip and Total.
+    ...(isSplit
+      ? [
+          {
+            label: 'Per Person',
+            value: formatCurrency(result.perPerson),
+            highlight: true,
+            subtext: result.isRoundedUp ? `Rounded up · ${splitCount} ways` : `Split ${splitCount} ways`,
+          },
+          {
+            label: 'Tip Per Person',
+            value: formatCurrency(result.tipPerPerson),
+            subtext: `${splitCount} people`,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -138,6 +165,22 @@ export default function TipCalculatorPage() {
                   className="w-full bg-dark-elevated border border-dark-border rounded-lg pl-10 pr-4 py-4 text-2xl font-bold text-text-primary focus:outline-none focus:ring-2 focus:ring-accent-500"
                 />
               </div>
+              <AdvancedOptions
+                open={optionsOpen}
+                onToggle={setOptionsOpen}
+                summary={options.tax > 0 ? `Tax ${formatCurrency(options.tax)}` : ''}
+              >
+                <NumberInput
+                  label="Tax"
+                  value={options.tax}
+                  onChange={(tax) => setOptions((o) => ({ ...o, tax }))}
+                  min={0}
+                  max={MAX_TAX}
+                  step={0.01}
+                  prefix="$"
+                  helpText="Tip is calculated before tax."
+                />
+              </AdvancedOptions>
             </div>
 
             {/* Tip Percentage */}
@@ -209,6 +252,29 @@ export default function TipCalculatorPage() {
                   {splitCount === 1 ? 'person' : 'people'}
                 </span>
               </div>
+              {isSplit && (
+                <div className="mt-4 flex items-center justify-between gap-3">
+                  <span id={roundUpLabelId} className="text-sm text-text-secondary">
+                    Round up per person
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={options.roundUp}
+                    aria-labelledby={roundUpLabelId}
+                    onClick={() => setOptions((o) => ({ ...o, roundUp: !o.roundUp }))}
+                    className={`w-11 h-6 shrink-0 rounded-full relative transition-colors ${
+                      options.roundUp ? 'bg-accent-500' : 'bg-dark-border'
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-0.5 w-5 h-5 bg-white rounded-full ${
+                        options.roundUp ? 'right-0.5' : 'left-0.5'
+                      }`}
+                    />
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
@@ -230,15 +296,14 @@ export default function TipCalculatorPage() {
                     <th className="text-left text-text-tertiary font-medium py-2">Tip %</th>
                     <th className="text-right text-text-tertiary font-medium py-2">Tip</th>
                     <th className="text-right text-text-tertiary font-medium py-2">Total</th>
-                    {splitCount > 1 && (
+                    {isSplit && (
                       <th className="text-right text-text-tertiary font-medium py-2">Per Person</th>
                     )}
                   </tr>
                 </thead>
                 <tbody>
                   {TIP_PRESETS.map((pct) => {
-                    const tip = billAmount * (pct / 100);
-                    const total = billAmount + tip;
+                    const row = tipFor(pct);
                     const isActive = pct === tipPercent;
                     return (
                       <tr
@@ -252,14 +317,14 @@ export default function TipCalculatorPage() {
                           {pct}%
                         </td>
                         <td className={`py-2.5 text-right ${isActive ? 'text-accent-500' : 'text-text-secondary'}`}>
-                          {formatCurrency(tip)}
+                          {formatCurrency(row.tip)}
                         </td>
                         <td className={`py-2.5 text-right ${isActive ? 'text-accent-500 font-semibold' : 'text-text-secondary'}`}>
-                          {formatCurrency(total)}
+                          {formatCurrency(row.total)}
                         </td>
-                        {splitCount > 1 && (
+                        {isSplit && (
                           <td className={`py-2.5 text-right ${isActive ? 'text-accent-500' : 'text-text-secondary'}`}>
-                            {formatCurrency(total / splitCount)}
+                            {formatCurrency(row.perPerson)}
                           </td>
                         )}
                       </tr>

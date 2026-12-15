@@ -12,8 +12,7 @@ interface ShareButtonProps {
 export default function ShareButton({ getShareUrl, slug, size = 'md' }: ShareButtonProps) {
   const [copied, setCopied] = useState(false);
 
-  const handleClick = useCallback(() => {
-    const url = getShareUrl();
+  const copyLink = useCallback((url: string) => {
     navigator.clipboard.writeText(url).then(() => {
       setCopied(true);
       if (slug) {
@@ -23,7 +22,25 @@ export default function ShareButton({ getShareUrl, slug, size = 'md' }: ShareBut
     }).catch(() => {
       /* silently ignore */
     });
-  }, [getShareUrl, slug]);
+  }, [slug]);
+
+  // Phones: OS share sheet (KakaoTalk, Messages, WhatsApp…). Desktop or share failure: copy the link.
+  const handleClick = useCallback(async () => {
+    const url = getShareUrl();
+    if (typeof navigator.share !== 'function') {
+      copyLink(url);
+      return;
+    }
+    try {
+      await navigator.share({ title: document.title, url });
+      if (slug) {
+        trackShare('native', slug);
+      }
+    } catch (error: unknown) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      copyLink(url);
+    }
+  }, [getShareUrl, slug, copyLink]);
 
   const iconSize = size === 'sm' ? 'w-4 h-4' : 'w-5 h-5';
   const padding = size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm';
@@ -37,7 +54,8 @@ export default function ShareButton({ getShareUrl, slug, size = 'md' }: ShareBut
           ? 'bg-green-500/20 text-green-400 border border-green-500/30'
           : 'bg-dark-elevated border border-dark-border text-text-secondary hover:text-text-primary hover:border-accent-500/50'
       }`}
-      title="Copy shareable link"
+      title="Share link"
+      aria-live="polite"
     >
       {copied ? (
         <>
