@@ -159,8 +159,8 @@ export default function PersonalLoanCalculator() {
 
         {/* Calculator + Sidebar */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          {/* Left Column: Form + Results */}
-          <div className="lg:col-span-2 space-y-6">
+          {/* Left Column: Form */}
+          <div className="lg:col-span-2">
             <CalculatorForm>
               {/* Loan Amount */}
               <NumberInput
@@ -215,7 +215,10 @@ export default function PersonalLoanCalculator() {
                 <PersonalLoanOptions options={options} onChange={setOptions} loanAmount={loanAmount} />
               </AdvancedOptions>
             </CalculatorForm>
+          </div>
 
+          {/* Right Column: Results + Sidebar Ad (follows the form on desktop) */}
+          <div className="space-y-6 lg:sticky lg:top-24 lg:self-start">
             {/* Results */}
             <div>
               <BalancedResultCard title="Loan Summary" items={resultItems} />
@@ -236,11 +239,7 @@ export default function PersonalLoanCalculator() {
                 ]}
               />
             )}
-          </div>
-
-          {/* Right Column: Sidebar Ad */}
-          <div className="hidden lg:block">
-            <div className="sticky top-24">
+            <div className="hidden lg:block">
               <AdSense slot="sidebar" variant="sidebar" format="vertical" />
             </div>
           </div>
