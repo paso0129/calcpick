@@ -203,7 +203,7 @@ export default function TipCalculatorPage() {
                   </button>
                 ))}
               </div>
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-4 max-[319px]:gap-2">
                 <input
                   type="range"
                   min={0}
@@ -211,7 +211,7 @@ export default function TipCalculatorPage() {
                   step={1}
                   value={tipPercent}
                   onChange={(e) => setTipPercent(Number(e.target.value))}
-                  className="flex-1 h-2 bg-dark-elevated rounded-lg appearance-none cursor-pointer accent-accent-500"
+                  className="flex-1 max-[319px]:min-w-0 h-2 bg-dark-elevated rounded-lg appearance-none cursor-pointer accent-accent-500"
                 />
                 <div className="relative w-20 shrink-0">
                   <input
@@ -290,14 +290,14 @@ export default function TipCalculatorPage() {
               <h3 className="text-lg font-semibold text-text-primary mb-4">
                 Quick Tip Reference
               </h3>
-              <table className="w-full text-sm">
+              <table className="w-full text-sm max-[319px]:text-xs">
                 <thead>
                   <tr className="border-b border-dark-border">
                     <th className="text-left text-text-tertiary font-medium py-2">Tip %</th>
-                    <th className="text-right text-text-tertiary font-medium py-2">Tip</th>
-                    <th className="text-right text-text-tertiary font-medium py-2">Total</th>
+                    <th className="text-right text-text-tertiary font-medium py-2 max-[319px]:pl-2">Tip</th>
+                    <th className="text-right text-text-tertiary font-medium py-2 max-[319px]:pl-2">Total</th>
                     {isSplit && (
-                      <th className="text-right text-text-tertiary font-medium py-2">Per Person</th>
+                      <th className="text-right text-text-tertiary font-medium py-2 max-[319px]:pl-2">Per Person</th>
                     )}
                   </tr>
                 </thead>
@@ -316,14 +316,14 @@ export default function TipCalculatorPage() {
                         <td className={`py-2.5 font-medium ${isActive ? 'text-accent-500' : 'text-text-primary'}`}>
                           {pct}%
                         </td>
-                        <td className={`py-2.5 text-right ${isActive ? 'text-accent-500' : 'text-text-secondary'}`}>
+                        <td className={`py-2.5 text-right max-[319px]:pl-2 ${isActive ? 'text-accent-500' : 'text-text-secondary'}`}>
                           {formatCurrency(row.tip)}
                         </td>
-                        <td className={`py-2.5 text-right ${isActive ? 'text-accent-500 font-semibold' : 'text-text-secondary'}`}>
+                        <td className={`py-2.5 text-right max-[319px]:pl-2 ${isActive ? 'text-accent-500 font-semibold' : 'text-text-secondary'}`}>
                           {formatCurrency(row.total)}
                         </td>
                         {isSplit && (
-                          <td className={`py-2.5 text-right ${isActive ? 'text-accent-500' : 'text-text-secondary'}`}>
+                          <td className={`py-2.5 text-right max-[319px]:pl-2 ${isActive ? 'text-accent-500' : 'text-text-secondary'}`}>
                             {formatCurrency(row.perPerson)}
                           </td>
                         )}
