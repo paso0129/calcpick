@@ -10,6 +10,28 @@ export function buildShareUrl(pathname: string, params: Record<string, string | 
   return `${SITE_URL}${pathname}?${sp.toString()}`;
 }
 
+export type ShareSheetResult = 'shared' | 'dismissed' | 'unavailable';
+
+/**
+ * Opens the OS share sheet on touch devices only; desktop keeps copy-to-clipboard.
+ * 'dismissed': user cancelled (AbortError) or a sheet is already open (InvalidStateError) — do nothing.
+ * 'unavailable': no sheet (desktop / no Web Share) or it failed — caller copies the link instead.
+ */
+export async function tryShareSheet(
+  share: ((data: ShareData) => Promise<void>) | undefined,
+  isTouch: boolean,
+  data: ShareData,
+): Promise<ShareSheetResult> {
+  if (!share || !isTouch) return 'unavailable';
+  try {
+    await share(data);
+    return 'shared';
+  } catch (error: unknown) {
+    const name = error instanceof DOMException ? error.name : '';
+    return name === 'AbortError' || name === 'InvalidStateError' ? 'dismissed' : 'unavailable';
+  }
+}
+
 /** A finite number from the URL, or null (missing, empty, NaN, Infinity). */
 export function getParamNumber(params: URLSearchParams, key: string): number | null {
   const v = params.get(key);

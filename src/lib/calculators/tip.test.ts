@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { calculateTip, parseTipOptions, tipOptionsParams, DEFAULT_TIP_OPTIONS } from './tip';
+import { calculateTip, parseSplitCount, parseTipOptions, tipOptionsParams, DEFAULT_TIP_OPTIONS } from './tip';
 
 const base = { bill: 85, tipPercent: 18, split: 1, tax: 0, roundUp: false };
 
@@ -108,5 +108,37 @@ describe('tip share options', () => {
     expect(parseTipOptions(new URLSearchParams('tx=-1&r=yes'))).toEqual(DEFAULT_TIP_OPTIONS);
     expect(parseTipOptions(new URLSearchParams('tx=abc')).tax).toBe(0);
     expect(parseTipOptions(new URLSearchParams('tx=1e9')).tax).toBe(0);
+  });
+});
+
+describe('round up flag', () => {
+  it('is false when the shares are already whole dollars', () => {
+    // $90, 0%, 3 people → $30 each, nothing to round
+    const r = calculateTip({ bill: 90, tipPercent: 0, split: 3, tax: 0, roundUp: true });
+    expect(r.isRoundedUp).toBe(false);
+    expect(r).toMatchObject({ perPerson: 30, total: 90, tip: 0 });
+  });
+
+  it('is false for $100 at 20% split 3 ($40 each)', () => {
+    expect(calculateTip({ bill: 100, tipPercent: 20, split: 3, tax: 0, roundUp: true }).isRoundedUp).toBe(false);
+  });
+
+  it('tax ≥ bill with round up: tip comes only from rounding and percent is null', () => {
+    // bill 10.50, tax 10.50 → base 0; 10.50 / 2 = 5.25 → 6 each, tip 1.50
+    const r = calculateTip({ bill: 10.5, tipPercent: 18, split: 2, tax: 10.5, roundUp: true });
+    expect(r).toMatchObject({ isRoundedUp: true, perPerson: 6, tip: 1.5, effectivePercent: null });
+  });
+});
+
+describe('parseSplitCount', () => {
+  const parse = (q: string) => parseSplitCount(new URLSearchParams(q));
+  it('accepts whole numbers 1–20', () => {
+    expect(parse('s=1')).toBe(1);
+    expect(parse('s=20')).toBe(20);
+  });
+  it('rejects missing, empty, fractional, out-of-range and non-numbers', () => {
+    for (const q of ['', 's=', 's=0', 's=21', 's=2.5', 's=-3', 's=abc', 's=Infinity', 's=1e3']) {
+      expect(parse(q)).toBeNull();
+    }
   });
 });

@@ -16,7 +16,9 @@ import { trackCalculatorUse } from '@/lib/analytics';
 import {
   calculateTip,
   DEFAULT_TIP_OPTIONS,
+  MAX_SPLIT,
   MAX_TAX,
+  parseSplitCount,
   parseTipOptions,
   tipOptionsParams,
 } from '@/lib/calculators/tip';
@@ -51,10 +53,10 @@ export default function TipCalculatorPage() {
     const params = new URLSearchParams(window.location.search);
     const b = getParamNumber(params, 'b');
     const t = getParamNumber(params, 't');
-    const s = getParamNumber(params, 's');
+    const s = parseSplitCount(params);
     if (b !== null) setBillAmount(b);
     if (t !== null) setTipPercent(t);
-    if (s !== null && s >= 1) setSplitCount(s);
+    if (s !== null) setSplitCount(s);
     const parsedOptions = parseTipOptions(params);
     setOptions(parsedOptions);
     if (parsedOptions.tax > 0) setOptionsOpen(true);
@@ -90,7 +92,10 @@ export default function TipCalculatorPage() {
       label: 'Tip Amount',
       value: formatCurrency(result.tip),
       highlight: true,
-      subtext: `${formatTipPercent(result.effectivePercent ?? 0)}% of ${tipBaseText}`,
+      // No tip base (tax ≥ bill): a percent would be meaningless, so leave it out.
+      subtext: result.effectivePercent === null
+        ? undefined
+        : `${formatTipPercent(result.effectivePercent)}% of ${tipBaseText}`,
     },
     {
       label: 'Total',
@@ -243,7 +248,7 @@ export default function TipCalculatorPage() {
                   {splitCount}
                 </span>
                 <button
-                  onClick={() => setSplitCount((c) => Math.min(20, c + 1))}
+                  onClick={() => setSplitCount((c) => Math.min(MAX_SPLIT, c + 1))}
                   className="w-12 h-12 rounded-lg bg-dark-elevated border border-dark-border text-text-primary text-xl font-bold hover:border-accent-500/50 transition-colors"
                 >
                   +

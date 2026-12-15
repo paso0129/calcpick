@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { trackShare } from '@/lib/analytics';
+import { tryShareSheet } from '@/lib/share';
 
 interface ShareButtonProps {
   getShareUrl: () => string;
@@ -24,22 +25,16 @@ export default function ShareButton({ getShareUrl, slug, size = 'md' }: ShareBut
     });
   }, [slug]);
 
-  // Phones: OS share sheet (KakaoTalk, Messages, WhatsApp…). Desktop or share failure: copy the link.
+  // Touch devices: OS share sheet (KakaoTalk, Messages, WhatsApp…). Desktop or share failure: copy the link.
   const handleClick = useCallback(async () => {
     const url = getShareUrl();
-    if (typeof navigator.share !== 'function') {
-      copyLink(url);
-      return;
-    }
-    try {
-      await navigator.share({ title: document.title, url });
-      if (slug) {
-        trackShare('native', slug);
-      }
-    } catch (error: unknown) {
-      if (error instanceof DOMException && error.name === 'AbortError') return;
-      copyLink(url);
-    }
+    const result = await tryShareSheet(
+      typeof navigator.share === 'function' ? navigator.share.bind(navigator) : undefined,
+      window.matchMedia('(pointer: coarse)').matches,
+      { title: document.title, url },
+    );
+    if (result === 'shared' && slug) trackShare('native', slug);
+    if (result === 'unavailable') copyLink(url);
   }, [getShareUrl, slug, copyLink]);
 
   const iconSize = size === 'sm' ? 'w-4 h-4' : 'w-5 h-5';
@@ -47,22 +42,22 @@ export default function ShareButton({ getShareUrl, slug, size = 'md' }: ShareBut
 
   // ponytail: icon-only below 320px (folded Galaxy Fold cover screen) so the title row fits; the label stays for screen readers.
   return (
-    <button
-      onClick={handleClick}
-      className={`inline-flex items-center gap-1.5 ${padding} rounded-lg font-medium transition-colors ${
-        copied
-          ? 'bg-green-500/20 text-green-400 border border-green-500/30'
-          : 'bg-dark-elevated border border-dark-border text-text-secondary hover:text-text-primary hover:border-accent-500/50'
-      }`}
-      title="Share link"
-      aria-live="polite"
-    >
-      {copied ? (
-        <>
-          <svg className={iconSize} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-          </svg>
-          <span className="max-[319px]:sr-only">Link Copied!</span>
+    <>
+      <button
+        onClick={handleClick}
+        className={`inline-flex items-center gap-1.5 ${padding} rounded-lg font-medium transition-colors ${
+          copied
+            ? 'bg-green-500/20 text-green-400 border border-green-500/30'
+            : 'bg-dark-elevated border border-dark-border text-text-secondary hover:text-text-primary hover:border-accent-500/50'
+        }`}
+        title="Share link"
+      >
+        {copied ? (
+          <>
+            <svg className={iconSize} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            </svg>
+            <span className="max-[319px]:sr-only">Link Copied!</span>
         </>
       ) : (
         <>
@@ -73,5 +68,8 @@ export default function ShareButton({ getShareUrl, slug, size = 'md' }: ShareBut
         </>
       )}
     </button>
+    {/* Announces only the copy result; the button label itself is not a live region. */}
+    <span className="sr-only" role="status">{copied ? 'Link copied' : ''}</span>
+    </>
   );
 }

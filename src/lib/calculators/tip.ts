@@ -3,6 +3,7 @@
  * - Tip = tipPercent of (bill − tax), rounded half-up to the cent. Tax ≥ bill → tip base is 0.
  * - Total = bill + tip (tax is already inside the bill).
  * - Round up (2+ people): each share goes up to the next whole dollar; the extra becomes tip.
+ *   isRoundedUp is true only when that actually raised the shares (an even-dollar split stays as is).
  * - Without round up, per-person amounts are rounded half-up to the cent.
  */
 import { finiteOrZero, roundCents, toCents, toDollars } from '@/lib/money';
@@ -36,14 +37,15 @@ export function calculateTip(input: TipInput): TipResult {
   const percent = Math.max(0, finiteOrZero(input.tipPercent));
   const split = Math.max(1, Math.floor(finiteOrZero(input.split)));
   const baseCents = Math.max(0, billCents - taxCents);
-  const isRoundedUp = input.roundUp && split > 1;
 
   let tipCents = roundCents((baseCents * percent) / 100);
   let totalCents = billCents + tipCents;
   let perPersonCents = roundCents(totalCents / split);
 
+  const roundedShareCents = Math.ceil(totalCents / (split * CENTS_PER_DOLLAR)) * CENTS_PER_DOLLAR;
+  const isRoundedUp = input.roundUp && split > 1 && roundedShareCents * split > totalCents;
   if (isRoundedUp) {
-    perPersonCents = Math.ceil(totalCents / (split * CENTS_PER_DOLLAR)) * CENTS_PER_DOLLAR;
+    perPersonCents = roundedShareCents;
     totalCents = perPersonCents * split;
     tipCents = totalCents - billCents;
   }
@@ -59,7 +61,17 @@ export function calculateTip(input: TipInput): TipResult {
   };
 }
 
-// ---- share URL options (tax, round up) ----
+// ---- share URL values ----
+
+export const MAX_SPLIT = 20;
+
+/** Split count from the share URL: a whole number 1–20, otherwise null (use the default). */
+export function parseSplitCount(params: URLSearchParams): number | null {
+  const raw = params.get('s');
+  if (raw === null || raw.trim() === '') return null;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1 && n <= MAX_SPLIT ? n : null;
+}
 
 export interface TipOptions {
   tax: number;
