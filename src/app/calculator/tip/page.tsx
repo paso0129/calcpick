@@ -23,7 +23,10 @@ import {
   tipOptionsParams,
 } from '@/lib/calculators/tip';
 
-const TIP_PRESETS = [10, 15, 18, 20, 25];
+/** Preset buttons: the four most-used tips, one row at every width. Other values go through the slider or input. */
+const TIP_BUTTONS = [15, 18, 20, 25];
+/** Rows of the Quick Tip Reference table. */
+const REFERENCE_PERCENTS = [10, 15, 18, 20, 25];
 
 /** 18.75 → "18.8", 20 → "20" */
 const formatTipPercent = (value: number): string => String(Number(value.toFixed(1)));
@@ -193,12 +196,12 @@ export default function TipCalculatorPage() {
               <label className="block text-sm font-medium text-text-tertiary uppercase tracking-wider mb-3">
                 Tip Percentage
               </label>
-              <div className="flex flex-wrap gap-2 mb-4">
-                {TIP_PRESETS.map((pct) => (
+              <div className="grid grid-cols-4 gap-2 mb-4">
+                {TIP_BUTTONS.map((pct) => (
                   <button
                     key={pct}
                     onClick={() => setTipPercent(pct)}
-                    className={`px-4 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+                    className={`px-1 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap transition-all ${
                       tipPercent === pct
                         ? 'bg-accent-500 text-white'
                         : 'bg-dark-elevated border border-dark-border text-text-secondary hover:border-accent-500/50'
@@ -307,7 +310,7 @@ export default function TipCalculatorPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {TIP_PRESETS.map((pct) => {
+                  {REFERENCE_PERCENTS.map((pct) => {
                     const row = tipFor(pct);
                     const isActive = pct === tipPercent;
                     return (
