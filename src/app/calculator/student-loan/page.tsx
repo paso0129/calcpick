@@ -155,12 +155,13 @@ export default function StudentLoanCalculatorPage() {
                 <label className="block text-sm font-medium text-text-secondary mb-1.5">
                   Repayment Plan
                 </label>
-                <div className="grid grid-cols-3 gap-2">
+                {/* Folded Galaxy Fold cover screens: one column below 320px, smaller text up to 359px so "Graduated" fits. */}
+                <div className="grid grid-cols-1 min-[320px]:grid-cols-3 gap-2">
                   {PLAN_OPTIONS.map((option) => (
                     <button
                       key={option.value}
                       onClick={() => setPlan(option.value)}
-                      className={`px-3 py-2.5 text-sm font-medium rounded-lg border transition-colors ${
+                      className={`px-3 py-2.5 text-sm min-[320px]:max-[359px]:text-xs font-medium rounded-lg border transition-colors ${
                         plan === option.value
                           ? 'bg-accent-500 text-white border-accent-500'
                           : 'bg-dark-elevated text-text-secondary border-dark-border hover:border-accent-500/50 hover:text-text-primary'

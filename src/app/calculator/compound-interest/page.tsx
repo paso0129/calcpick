@@ -229,7 +229,8 @@ export default function CompoundInterestCalculator() {
                 <label className="block text-sm font-medium text-text-secondary mb-1.5">
                   Compound Frequency
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {/* One column below 320px (folded Galaxy Fold cover screen), where "Semiannually" does not fit in half the width. */}
+                <div className="grid grid-cols-1 min-[320px]:grid-cols-2 sm:grid-cols-3 gap-2">
                   {FREQUENCY_OPTIONS.map((option) => (
                     <button
                       key={option.value}
