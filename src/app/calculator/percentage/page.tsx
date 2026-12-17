@@ -9,6 +9,7 @@ import RelatedCalculators from '@/components/RelatedCalculators';
 import { SITE_URL } from '@/lib/constants';
 import { buildShareUrl, getParamNumber, getParamString } from '@/lib/share';
 import { trackCalculatorUse } from '@/lib/analytics';
+import DecimalInput from '@/components/calculator/DecimalInput';
 
 type Mode = 'percent-of' | 'is-what-percent' | 'change';
 
@@ -166,11 +167,10 @@ export default function PercentageCalculatorPage() {
                     Percentage
                   </label>
                   <div className="relative">
-                    <input
-                      type="number"
+                    <DecimalInput
                       value={percent}
-                      onChange={(e) => setPercent(parseFloat(e.target.value) || 0)}
-                      step="any"
+                      onChange={setPercent}
+                      min={-Infinity}
                       className="w-full bg-dark-elevated border border-dark-border rounded-lg pl-4 pr-10 py-3 text-xl font-bold text-text-primary focus:outline-none focus:ring-2 focus:ring-accent-500"
                     />
                     <span className="absolute right-4 top-1/2 -translate-y-1/2 text-text-tertiary text-lg">%</span>
@@ -180,11 +180,10 @@ export default function PercentageCalculatorPage() {
                   <label className="block text-sm font-medium text-text-tertiary uppercase tracking-wider mb-3">
                     Of
                   </label>
-                  <input
-                    type="number"
+                  <DecimalInput
                     value={base}
-                    onChange={(e) => setBase(parseFloat(e.target.value) || 0)}
-                    step="any"
+                    onChange={setBase}
+                    min={-Infinity}
                     className="w-full bg-dark-elevated border border-dark-border rounded-lg px-4 py-3 text-xl font-bold text-text-primary focus:outline-none focus:ring-2 focus:ring-accent-500"
                   />
                 </div>
@@ -197,11 +196,10 @@ export default function PercentageCalculatorPage() {
                   <label className="block text-sm font-medium text-text-tertiary uppercase tracking-wider mb-3">
                     Part
                   </label>
-                  <input
-                    type="number"
+                  <DecimalInput
                     value={part}
-                    onChange={(e) => setPart(parseFloat(e.target.value) || 0)}
-                    step="any"
+                    onChange={setPart}
+                    min={-Infinity}
                     className="w-full bg-dark-elevated border border-dark-border rounded-lg px-4 py-3 text-xl font-bold text-text-primary focus:outline-none focus:ring-2 focus:ring-accent-500"
                   />
                 </div>
@@ -209,11 +207,10 @@ export default function PercentageCalculatorPage() {
                   <label className="block text-sm font-medium text-text-tertiary uppercase tracking-wider mb-3">
                     Of (whole)
                   </label>
-                  <input
-                    type="number"
+                  <DecimalInput
                     value={whole}
-                    onChange={(e) => setWhole(parseFloat(e.target.value) || 0)}
-                    step="any"
+                    onChange={setWhole}
+                    min={-Infinity}
                     className="w-full bg-dark-elevated border border-dark-border rounded-lg px-4 py-3 text-xl font-bold text-text-primary focus:outline-none focus:ring-2 focus:ring-accent-500"
                   />
                 </div>
@@ -226,11 +223,10 @@ export default function PercentageCalculatorPage() {
                   <label className="block text-sm font-medium text-text-tertiary uppercase tracking-wider mb-3">
                     From
                   </label>
-                  <input
-                    type="number"
+                  <DecimalInput
                     value={fromValue}
-                    onChange={(e) => setFromValue(parseFloat(e.target.value) || 0)}
-                    step="any"
+                    onChange={setFromValue}
+                    min={-Infinity}
                     className="w-full bg-dark-elevated border border-dark-border rounded-lg px-4 py-3 text-xl font-bold text-text-primary focus:outline-none focus:ring-2 focus:ring-accent-500"
                   />
                 </div>
@@ -238,11 +234,10 @@ export default function PercentageCalculatorPage() {
                   <label className="block text-sm font-medium text-text-tertiary uppercase tracking-wider mb-3">
                     To
                   </label>
-                  <input
-                    type="number"
+                  <DecimalInput
                     value={toValue}
-                    onChange={(e) => setToValue(parseFloat(e.target.value) || 0)}
-                    step="any"
+                    onChange={setToValue}
+                    min={-Infinity}
                     className="w-full bg-dark-elevated border border-dark-border rounded-lg px-4 py-3 text-xl font-bold text-text-primary focus:outline-none focus:ring-2 focus:ring-accent-500"
                   />
                 </div>

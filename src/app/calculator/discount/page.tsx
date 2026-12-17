@@ -7,6 +7,8 @@ import { WebApplicationJsonLd, BreadcrumbJsonLd } from '@/components/seo/JsonLd'
 import AdSense from '@/components/ads/AdSense';
 import RelatedCalculators from '@/components/RelatedCalculators';
 import { formatCurrency } from '@/lib/format';
+import { blankWhenZero } from '@/lib/number-input';
+import DecimalInput from '@/components/calculator/DecimalInput';
 import { SITE_URL } from '@/lib/constants';
 import { buildShareUrl, getParamNumber } from '@/lib/share';
 import { trackCalculatorUse } from '@/lib/analytics';
@@ -100,13 +102,11 @@ export default function DiscountCalculatorPage() {
               </label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-text-tertiary text-xl">$</span>
-                <input
-                  type="number"
-                  value={originalPrice || ''}
-                  onChange={(e) => setOriginalPrice(parseFloat(e.target.value) || 0)}
+                <DecimalInput
+                  value={originalPrice}
+                  onChange={setOriginalPrice}
+                  format={blankWhenZero}
                   placeholder="0.00"
-                  min={0}
-                  step={0.01}
                   className="w-full bg-dark-elevated border border-dark-border rounded-lg pl-10 pr-4 py-4 text-2xl font-bold text-text-primary focus:outline-none focus:ring-2 focus:ring-accent-500"
                 />
               </div>
@@ -142,13 +142,9 @@ export default function DiscountCalculatorPage() {
                   className="flex-1 h-2 bg-dark-elevated rounded-lg appearance-none cursor-pointer accent-accent-500"
                 />
                 <div className="relative w-20 shrink-0">
-                  <input
-                    type="number"
+                  <DecimalInput
                     value={discountPercent}
-                    onChange={(e) =>
-                      setDiscountPercent(Math.min(100, Math.max(0, Number(e.target.value) || 0)))
-                    }
-                    min={0}
+                    onChange={setDiscountPercent}
                     max={100}
                     className="w-full bg-dark-elevated border border-dark-border rounded-lg px-3 py-2 pr-7 text-text-primary text-sm text-center focus:outline-none focus:ring-2 focus:ring-accent-500"
                   />
@@ -172,13 +168,10 @@ export default function DiscountCalculatorPage() {
                   className="flex-1 h-2 bg-dark-elevated rounded-lg appearance-none cursor-pointer accent-accent-500"
                 />
                 <div className="relative w-20 shrink-0">
-                  <input
-                    type="number"
+                  <DecimalInput
                     value={taxPercent}
-                    onChange={(e) => setTaxPercent(Math.min(50, Math.max(0, Number(e.target.value) || 0)))}
-                    min={0}
+                    onChange={setTaxPercent}
                     max={50}
-                    step={0.25}
                     className="w-full bg-dark-elevated border border-dark-border rounded-lg px-3 py-2 pr-7 text-text-primary text-sm text-center focus:outline-none focus:ring-2 focus:ring-accent-500"
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-text-tertiary text-sm">%</span>

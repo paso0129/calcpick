@@ -6,7 +6,7 @@ import NoticeRegion from '@/components/calculator/NoticeRegion';
 import { unpaidDebtMessage } from './unpaid-message';
 import { buildComparisonItems, buildDebtResultItems, comparisonFootnote } from './results';
 import { clampToRange } from '@/lib/calculators/option-params';
-import { DEBT_RANGES, MAX_DEBTS, canAddDebt, clampDebtField, debtsFromShare } from './share-debts';
+import { DEBT_RANGES, MAX_DEBTS, canAddDebt, debtsFromShare } from './share-debts';
 import ComparisonPanel from '@/components/calculator/ComparisonPanel';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import ShareButton from '@/components/ui/ShareButton';
@@ -15,6 +15,8 @@ import AdSense from '@/components/ads/AdSense';
 import RelatedCalculators from '@/components/RelatedCalculators';
 import { calculateDebtPayoff } from '@/lib/calculators/debt-payoff';
 import { formatCurrency } from '@/lib/format';
+import { blankWhenZero } from '@/lib/number-input';
+import DecimalInput from '@/components/calculator/DecimalInput';
 import { SITE_URL } from '@/lib/constants';
 import { DebtItem } from '@/types/calculator';
 import { buildShareUrl, getParamNumber, getParamString, getParamJson } from '@/lib/share';
@@ -248,15 +250,12 @@ export default function DebtPayoffCalculatorPage() {
                     </label>
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary text-sm">$</span>
-                      <input
-                        type="number"
-                        value={debt.balance || ''}
+                      <DecimalInput
+                        value={debt.balance}
+                        onChange={(v) => updateDebt(debt.id, 'balance', v)}
                         max={DEBT_RANGES.balance.max}
-                        onChange={(e) =>
-                          updateDebt(debt.id, 'balance', clampDebtField('balance', parseFloat(e.target.value) || 0))
-                        }
+                        format={blankWhenZero}
                         placeholder="0"
-                        min={0}
                         className="w-full bg-dark-elevated border border-dark-border rounded-lg pl-7 pr-3 py-2 text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-500"
                       />
                     </div>
@@ -266,16 +265,12 @@ export default function DebtPayoffCalculatorPage() {
                       Rate
                     </label>
                     <div className="relative">
-                      <input
-                        type="number"
-                        value={debt.rate || ''}
-                        onChange={(e) =>
-                          updateDebt(debt.id, 'rate', clampDebtField('rate', parseFloat(e.target.value) || 0))
-                        }
-                        placeholder="0"
-                        min={0}
+                      <DecimalInput
+                        value={debt.rate}
+                        onChange={(v) => updateDebt(debt.id, 'rate', v)}
                         max={DEBT_RANGES.rate.max}
-                        step={0.01}
+                        format={blankWhenZero}
+                        placeholder="0"
                         className="w-full bg-dark-elevated border border-dark-border rounded-lg px-3 py-2 pr-7 text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-500"
                       />
                       <span className="absolute right-3 top-1/2 -translate-y-1/2 text-text-tertiary text-sm">%</span>
@@ -287,15 +282,12 @@ export default function DebtPayoffCalculatorPage() {
                     </label>
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary text-sm">$</span>
-                      <input
-                        type="number"
-                        value={debt.minPayment || ''}
+                      <DecimalInput
+                        value={debt.minPayment}
+                        onChange={(v) => updateDebt(debt.id, 'minPayment', v)}
                         max={DEBT_RANGES.minPayment.max}
-                        onChange={(e) =>
-                          updateDebt(debt.id, 'minPayment', clampDebtField('minPayment', parseFloat(e.target.value) || 0))
-                        }
+                        format={blankWhenZero}
                         placeholder="0"
-                        min={0}
                         className="w-full bg-dark-elevated border border-dark-border rounded-lg pl-7 pr-3 py-2 text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-500"
                       />
                     </div>
