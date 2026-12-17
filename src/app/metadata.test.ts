@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { describe, expect, it, vi } from 'vitest';
 import type { Metadata } from 'next';
-import { CALCULATORS, SITE_URL } from '@/lib/constants';
+import { CALCULATORS, SITE_NAME, SITE_URL } from '@/lib/constants';
 import { UNIT_CATEGORIES } from '@/lib/units';
 import { UNIT_SEO } from '@/lib/unit-seo';
 import { isUnitCategoryIndexed } from '@/lib/seo-pages';
@@ -76,6 +76,18 @@ describe('calculator pages', () => {
     expect(layout).toBeDefined();
     expect(canonicalOf(layout.metadata)).toBe(url);
     expect(ogUrlOf(layout.metadata)).toBe(url);
+  });
+});
+
+describe('tip calculator search snippet', () => {
+  const { metadata } = calculatorLayouts['./calculator/tip/layout.tsx'];
+
+  it('keeps the title within 60 characters with the site suffix', () => {
+    expect(`${metadata.title} | ${SITE_NAME}`.length).toBeLessThanOrEqual(60);
+  });
+
+  it('keeps the description within 155 characters', () => {
+    expect(String(metadata.description).length).toBeLessThanOrEqual(155);
   });
 });
 
