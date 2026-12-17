@@ -21,3 +21,11 @@ describe('mobile menu button', () => {
     expect(menuButton).toContain('data-icon="calculator-menu"');
   });
 });
+
+describe('desktop nav', () => {
+  it('renders tip, personal loan and car payment as the first direct links', () => {
+    const nav = html.match(/<nav[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const hrefs = [...nav.matchAll(/href="\/calculator\/([^"]+)"/g)].map((m) => m[1]);
+    expect(hrefs.slice(0, 3)).toEqual(['tip', 'personal-loan', 'auto-loan']);
+  });
+});

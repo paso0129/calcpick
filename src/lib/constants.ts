@@ -5,15 +5,47 @@ export const SITE_URL = 'https://www.calcpick.com';
 export const SITE_DESCRIPTION = 'Free online calculators and unit converters. From mortgage payments to temperature conversions — accurate, instant tools for everyday math and financial planning.';
 
 // Display priority order: drives the home page, header, mobile menu, footer and hub.
-// Finance first, ranked by US search demand (loan > mortgage > car payment > compound interest),
-// then utility tools.
+// Ranked by Google Search impressions and clicks across both categories (tip > personal loan > car payment > ...).
+// The first entries become the header direct links regardless of category.
 export const CALCULATORS: CalculatorMeta[] = [
+  {
+    slug: 'tip',
+    title: 'Tip Calculator',
+    shortTitle: 'Tip Calculator',
+    description: 'Quickly calculate how much to tip and split the bill evenly.',
+    icon: '💰',
+    category: 'Utility',
+  },
   {
     slug: 'personal-loan',
     title: 'Personal Loan Calculator',
     shortTitle: 'Personal Loan',
     description: 'Calculate monthly payments and total interest for personal loans of any size.',
     icon: '💳',
+    category: 'Finance',
+  },
+  {
+    slug: 'auto-loan',
+    title: 'Car Payment Calculator',
+    shortTitle: 'Car Payment',
+    description: 'Estimate your monthly car payment with trade-in value, down payment, and auto loan terms.',
+    icon: '🚗',
+    category: 'Finance',
+  },
+  {
+    slug: 'unit-converter',
+    title: 'Unit Converter',
+    shortTitle: 'Unit Converter',
+    description: 'Convert 100+ units across 17 categories including radiation, frequency, power, force, data rate, and more.',
+    icon: '🔄',
+    category: 'Utility',
+  },
+  {
+    slug: 'debt-payoff',
+    title: 'Debt Avalanche Calculator',
+    shortTitle: 'Debt Avalanche',
+    description: 'Use the debt avalanche method to minimize interest and pay off debt faster.',
+    icon: '🎯',
     category: 'Finance',
   },
   {
@@ -25,12 +57,20 @@ export const CALCULATORS: CalculatorMeta[] = [
     category: 'Finance',
   },
   {
-    slug: 'auto-loan',
-    title: 'Car Payment Calculator',
-    shortTitle: 'Car Payment',
-    description: 'Estimate your monthly car payment with trade-in value, down payment, and auto loan terms.',
-    icon: '🚗',
-    category: 'Finance',
+    slug: 'percentage',
+    title: 'Percentage Calculator',
+    shortTitle: 'Percentage',
+    description: 'Find a percentage of a number, what percent one number is of another, and percentage change.',
+    icon: '💯',
+    category: 'Utility',
+  },
+  {
+    slug: 'discount',
+    title: 'Discount Calculator',
+    shortTitle: 'Discount',
+    description: 'Calculate sale price, savings, and after-tax total for any percent-off discount.',
+    icon: '🏷️',
+    category: 'Utility',
   },
   {
     slug: 'compound-interest',
@@ -46,14 +86,6 @@ export const CALCULATORS: CalculatorMeta[] = [
     shortTitle: 'Student Loan',
     description: 'Compare repayment plans and calculate your monthly student loan payments.',
     icon: '🎓',
-    category: 'Finance',
-  },
-  {
-    slug: 'debt-payoff',
-    title: 'Debt Avalanche Calculator',
-    shortTitle: 'Debt Avalanche',
-    description: 'Use the debt avalanche method to minimize interest and pay off debt faster.',
-    icon: '🎯',
     category: 'Finance',
   },
   {
@@ -86,38 +118,6 @@ export const CALCULATORS: CalculatorMeta[] = [
     shortTitle: 'Calculator',
     description: 'High-precision arithmetic calculator with scientific functions and history log.',
     icon: '🔢',
-    category: 'Utility',
-  },
-  {
-    slug: 'unit-converter',
-    title: 'Unit Converter',
-    shortTitle: 'Unit Converter',
-    description: 'Convert 100+ units across 17 categories including radiation, frequency, power, force, data rate, and more.',
-    icon: '🔄',
-    category: 'Utility',
-  },
-  {
-    slug: 'tip',
-    title: 'Tip Calculator',
-    shortTitle: 'Tip Calculator',
-    description: 'Quickly calculate how much to tip and split the bill evenly.',
-    icon: '💰',
-    category: 'Utility',
-  },
-  {
-    slug: 'percentage',
-    title: 'Percentage Calculator',
-    shortTitle: 'Percentage',
-    description: 'Find a percentage of a number, what percent one number is of another, and percentage change.',
-    icon: '💯',
-    category: 'Utility',
-  },
-  {
-    slug: 'discount',
-    title: 'Discount Calculator',
-    shortTitle: 'Discount',
-    description: 'Calculate sale price, savings, and after-tax total for any percent-off discount.',
-    icon: '🏷️',
     category: 'Utility',
   },
 ];

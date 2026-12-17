@@ -12,38 +12,59 @@ import {
 const slugs = (items: readonly { slug: string }[]) => items.map((c) => c.slug);
 
 describe('calculator priority order', () => {
-  it('lists finance calculators by priority, highest US demand first', () => {
-    expect(slugs(FINANCE_CALCULATORS).slice(0, 4)).toEqual([
+  it('ranks calculators by search impressions and clicks across categories', () => {
+    expect(slugs(CALCULATORS)).toEqual([
+      'tip',
       'personal-loan',
-      'mortgage',
       'auto-loan',
+      'unit-converter',
+      'debt-payoff',
+      'mortgage',
+      'percentage',
+      'discount',
       'compound-interest',
+      'student-loan',
+      'sales-tax',
+      'roi',
+      'inflation',
+      'basic',
     ]);
   });
 
-  it('puts every finance calculator before every utility tool in CALCULATORS', () => {
-    const categories = CALCULATORS.map((c) => c.category);
-    expect(categories.lastIndexOf('Finance')).toBeLessThan(categories.indexOf('Utility'));
+  it('keeps tip a utility tool', () => {
+    expect(CALCULATORS.find((c) => c.slug === 'tip')?.category).toBe('Utility');
   });
 
-  it('splits CALCULATORS into finance and utility without losing any', () => {
-    expect([...slugs(FINANCE_CALCULATORS), ...slugs(UTILITY_CALCULATORS)]).toEqual(slugs(CALCULATORS));
+  it('splits CALCULATORS into finance and utility without losing any, keeping the order', () => {
+    expect(slugs(FINANCE_CALCULATORS)).toEqual(slugs(CALCULATORS.filter((c) => c.category === 'Finance')));
+    expect(slugs(UTILITY_CALCULATORS)).toEqual(slugs(CALCULATORS.filter((c) => c.category === 'Utility')));
+    expect(FINANCE_CALCULATORS.length + UTILITY_CALCULATORS.length).toBe(CALCULATORS.length);
   });
 });
 
 describe('header menu', () => {
-  it('shows the top finance calculators as direct links', () => {
-    expect(slugs(HEADER_DIRECT_LINKS)).toEqual(['personal-loan', 'mortgage', 'auto-loan']);
+  it('shows the top three calculators as direct links, whatever their category', () => {
+    expect(slugs(HEADER_DIRECT_LINKS)).toEqual(['tip', 'personal-loan', 'auto-loan']);
   });
 
-  it('puts the remaining finance calculators first, then utility tools, in dropdowns', () => {
+  it('lists the remaining calculators by category in dropdowns, in priority order', () => {
     expect(HEADER_MENUS.map((m) => m.label)).toEqual(['More Finance', 'Tools']);
-    expect(slugs(HEADER_MENUS[1].items)).toEqual(slugs(UTILITY_CALCULATORS));
+    expect(slugs(HEADER_MENUS[0].items)).toEqual([
+      'debt-payoff',
+      'mortgage',
+      'compound-interest',
+      'student-loan',
+      'sales-tax',
+      'roi',
+      'inflation',
+    ]);
+    expect(slugs(HEADER_MENUS[1].items)).toEqual(['unit-converter', 'percentage', 'discount', 'basic']);
   });
 
-  it('reaches every calculator exactly once, in priority order', () => {
+  it('reaches every calculator exactly once', () => {
     const headerSlugs = [...slugs(HEADER_DIRECT_LINKS), ...HEADER_MENUS.flatMap((m) => slugs(m.items))];
-    expect(headerSlugs).toEqual(slugs(CALCULATORS));
+    expect(new Set(headerSlugs).size).toBe(headerSlugs.length);
+    expect([...headerSlugs].sort()).toEqual(slugs(CALCULATORS).sort());
   });
 
   it('links to the all-calculators hub', () => {
@@ -52,8 +73,10 @@ describe('header menu', () => {
 });
 
 describe('mobile menu', () => {
-  it('uses the same order as the header: finance first, then tools', () => {
+  it('groups every calculator by category, each group in priority order', () => {
     expect(MOBILE_MENU_SECTIONS.map((s) => s.label)).toEqual(['Finance Calculators', 'Tools']);
-    expect(MOBILE_MENU_SECTIONS.flatMap((s) => slugs(s.items))).toEqual(slugs(CALCULATORS));
+    expect(slugs(MOBILE_MENU_SECTIONS[0].items)).toEqual(slugs(FINANCE_CALCULATORS));
+    expect(slugs(MOBILE_MENU_SECTIONS[1].items)).toEqual(slugs(UTILITY_CALCULATORS));
+    expect(slugs(MOBILE_MENU_SECTIONS[1].items).slice(0, 2)).toEqual(['tip', 'unit-converter']);
   });
 });
