@@ -91,6 +91,14 @@ describe('tip calculator search snippet', () => {
   });
 });
 
+describe('personal loan calculator search snippet', () => {
+  const { metadata } = calculatorLayouts['./calculator/personal-loan/layout.tsx'];
+
+  it('keeps the title within 60 characters with the site suffix', () => {
+    expect(`${metadata.title} | ${SITE_NAME}`.length).toBeLessThanOrEqual(60);
+  });
+});
+
 describe('unit converter category pages', () => {
   it('has SEO data for exactly the defined unit categories', () => {
     expect(Object.keys(UNIT_SEO).sort()).toEqual(UNIT_CATEGORIES.map((c) => c.id).sort());
