@@ -40,6 +40,12 @@ export function getParamNumber(params: URLSearchParams, key: string): number | n
   return Number.isFinite(n) ? n : null;
 }
 
+/** Whole-number param (months, years): a shared fraction is rounded so the field shows what is used. */
+export function getParamInteger(params: URLSearchParams, key: string): number | null {
+  const n = getParamNumber(params, key);
+  return n === null ? null : Math.round(n);
+}
+
 export function getParamString(params: URLSearchParams, key: string): string | null {
   return params.get(key);
 }

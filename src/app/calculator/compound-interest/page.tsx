@@ -15,7 +15,7 @@ import RelatedCalculators from '@/components/RelatedCalculators';
 import { calculateCompoundInterest } from '@/lib/calculators/compound-interest';
 import { formatCurrency } from '@/lib/format';
 import { SITE_URL } from '@/lib/constants';
-import { buildShareUrl, getParamNumber } from '@/lib/share';
+import { buildShareUrl, getParamInteger, getParamNumber } from '@/lib/share';
 import { trackCalculatorUse } from '@/lib/analytics';
 import {
   DEFAULT_COMPOUND_OPTIONS,
@@ -69,7 +69,7 @@ export default function CompoundInterestCalculator() {
     const ii = getParamNumber(params, 'ii');
     const mc = getParamNumber(params, 'mc');
     const ar = getParamNumber(params, 'ar');
-    const y = getParamNumber(params, 'y');
+    const y = getParamInteger(params, 'y');
     const cf = getParamNumber(params, 'cf');
     if (ii !== null) setInitialInvestment(ii);
     if (mc !== null) setMonthlyContribution(mc);

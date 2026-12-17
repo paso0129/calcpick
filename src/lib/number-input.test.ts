@@ -81,3 +81,10 @@ describe('negative values', () => {
     expect(nextNumberDraft('-4.5', 0, 100, 2)).toEqual({ text: '4.5', value: 4.5 });
   });
 });
+
+describe('precision without decimals', () => {
+  it('keeps the typed precision when no decimals are given', () => {
+    expect(nextNumberDraft('0.075', -Infinity, Infinity)).toEqual({ text: '0.075', value: 0.075 });
+    expect(nextNumberDraft('1234.5678', -Infinity, Infinity)).toEqual({ text: '1234.5678', value: 1234.5678 });
+  });
+});

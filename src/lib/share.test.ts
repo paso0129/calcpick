@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getParamNumber, tryShareSheet } from './share';
+import { getParamInteger, getParamNumber, tryShareSheet } from './share';
 
 const p = (q: string) => new URLSearchParams(q);
 
@@ -52,5 +52,19 @@ describe('tryShareSheet', () => {
   it('other failures fall back to copying', async () => {
     expect(await tryShareSheet(rejectWith('NotAllowedError'), true, data)).toBe('unavailable');
     expect(await tryShareSheet(async () => { throw new Error('boom'); }, true, data)).toBe('unavailable');
+  });
+});
+
+describe('getParamInteger', () => {
+  const p = (q: string) => new URLSearchParams(q);
+
+  it('rounds a shared fraction to a whole number', () => {
+    expect(getParamInteger(p('lt=18.5'), 'lt')).toBe(19);
+    expect(getParamInteger(p('y=4.4'), 'y')).toBe(4);
+  });
+
+  it('returns null for a missing or invalid param', () => {
+    expect(getParamInteger(p(''), 'lt')).toBeNull();
+    expect(getParamInteger(p('lt=abc'), 'lt')).toBeNull();
   });
 });

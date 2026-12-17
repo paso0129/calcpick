@@ -27,14 +27,16 @@ export interface NumberDraft {
 }
 
 /**
- * Next state of a required number field after a keystroke. The value is rounded to `decimals` places.
+ * Next state of a required number field after a keystroke. The value is rounded to `decimals` places
+ * when given; without it the typed precision is kept (fields that show the raw value, e.g. percentages).
  * Values below min are clamped but the typed text stays (the user may still be typing "0.5" toward a
  * larger number, or "-" before the digits); values above max replace the text with max so the field
  * matches the value used.
  */
-export function nextNumberDraft(input: string, min: number, max: number, decimals: number): NumberDraft {
+export function nextNumberDraft(input: string, min: number, max: number, decimals?: number): NumberDraft {
   const text = sanitizeNumberText(input, min < 0);
-  const parsed = roundTo(parseNumberText(text) ?? 0, decimals);
+  const typed = parseNumberText(text) ?? 0;
+  const parsed = decimals === undefined ? typed : roundTo(typed, decimals);
   if (parsed > max) return { text: String(max), value: max };
   return { text, value: Math.max(min, parsed) };
 }

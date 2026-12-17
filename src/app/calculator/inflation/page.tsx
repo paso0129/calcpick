@@ -17,7 +17,7 @@ import {
 import type { InflationMode } from '@/lib/calculators/inflation';
 import { formatCurrency, formatPercent } from '@/lib/format';
 import { SITE_URL } from '@/lib/constants';
-import { buildShareUrl, getParamNumber, getParamString } from '@/lib/share';
+import { buildShareUrl, getParamInteger, getParamNumber, getParamString } from '@/lib/share';
 import { trackCalculatorUse } from '@/lib/analytics';
 import dynamic from 'next/dynamic';
 
@@ -49,9 +49,9 @@ export default function InflationCalculator() {
     const params = new URLSearchParams(window.location.search);
     const m = getParamString(params, 'm');
     const a = getParamNumber(params, 'a');
-    const fy = getParamNumber(params, 'fy');
-    const ty = getParamNumber(params, 'ty');
-    const y = getParamNumber(params, 'y');
+    const fy = getParamInteger(params, 'fy');
+    const ty = getParamInteger(params, 'ty');
+    const y = getParamInteger(params, 'y');
     const r = getParamNumber(params, 'r');
     if (m === 'historical' || m === 'projection') setMode(m);
     if (a !== null) setAmount(a);

@@ -15,7 +15,7 @@ import AdSense from '@/components/ads/AdSense';
 import RelatedCalculators from '@/components/RelatedCalculators';
 import { calculateAutoLoan } from '@/lib/calculators/auto-loan';
 import { SITE_URL } from '@/lib/constants';
-import { buildShareUrl, getParamNumber } from '@/lib/share';
+import { buildShareUrl, getParamInteger, getParamNumber } from '@/lib/share';
 import { trackCalculatorUse } from '@/lib/analytics';
 import {
   DEFAULT_AUTO_LOAN_OPTIONS,
@@ -66,7 +66,7 @@ export default function AutoLoanCalculatorPage() {
     const vp = getParamNumber(params, 'vp');
     const dp = getParamNumber(params, 'dp');
     const tv = getParamNumber(params, 'tv');
-    const lt = getParamNumber(params, 'lt');
+    const lt = getParamInteger(params, 'lt');
     const ir = getParamNumber(params, 'ir');
     if (vp !== null) setVehiclePrice(vp);
     if (dp !== null) setDownPayment(dp);
