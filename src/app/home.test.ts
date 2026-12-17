@@ -16,6 +16,21 @@ const hrefsIn = (fragment: string) =>
   Array.from(fragment.matchAll(/href="(\/calculator\/[^"]+)"/g), (m) => m[1]);
 
 describe('home page', () => {
+  it('shows a popular row of tip, personal loan and car payment between the hero and finance calculators', () => {
+    const hero = html.indexOf('</section>');
+    const popular = html.indexOf('<section id="popular"');
+    const finance = html.indexOf('<section id="calculators"');
+
+    expect(popular).toBeGreaterThan(hero);
+    expect(popular).toBeLessThan(finance);
+    expect(sectionHtml('popular')).toContain('>Popular Calculators</h2>');
+    expect(hrefsIn(sectionHtml('popular'))).toEqual([
+      '/calculator/tip',
+      '/calculator/personal-loan',
+      '/calculator/auto-loan',
+    ]);
+  });
+
   it('shows finance calculators before utility tools, both before the "Why" section', () => {
     const finance = html.indexOf('<section id="calculators"');
     const tools = html.indexOf('<section id="tools"');

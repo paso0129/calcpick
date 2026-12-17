@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SITE_NAME, SITE_URL } from '@/lib/constants';
-import { FINANCE_CALCULATORS, UTILITY_CALCULATORS } from '@/lib/navigation';
+import type { CalculatorMeta } from '@/types/calculator';
+import { FINANCE_CALCULATORS, HEADER_DIRECT_LINKS, UTILITY_CALCULATORS } from '@/lib/navigation';
 import { openGraphWithUrl } from '@/lib/open-graph';
 import AdSense from '@/components/ads/AdSense';
 import BrowseCalculatorsButton from '@/components/home/BrowseCalculatorsButton';
@@ -10,6 +11,29 @@ export const metadata: Metadata = {
   alternates: { canonical: SITE_URL },
   openGraph: openGraphWithUrl(SITE_URL),
 };
+
+function CalculatorCard({ calc }: { calc: CalculatorMeta }) {
+  return (
+    <Link
+      href={`/calculator/${calc.slug}`}
+      className="group bg-dark-surface border border-dark-border rounded-xl p-6 hover:border-accent-500/50 hover:shadow-lg hover:shadow-accent-500/5 transition-all"
+    >
+      <div className="text-3xl mb-3">{calc.icon}</div>
+      <h3 className="text-lg font-semibold text-text-primary group-hover:text-accent-500 transition-colors mb-2">
+        {calc.title}
+      </h3>
+      <p className="text-text-secondary text-sm leading-relaxed">
+        {calc.description}
+      </p>
+      <div className="mt-4 flex items-center text-accent-500 text-sm font-medium">
+        Try Calculator
+        <svg className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+        </svg>
+      </div>
+    </Link>
+  );
+}
 
 export default function Home() {
   return (
@@ -26,6 +50,17 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Popular: the header's direct links (top of the CALCULATORS priority list) */}
+      <section id="popular" className="container mx-auto px-4 pt-12 pb-6">
+        <h2 className="text-2xl font-bold text-text-primary mb-6">Popular Calculators</h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {HEADER_DIRECT_LINKS.map((calc) => (
+            <CalculatorCard key={calc.slug} calc={calc} />
+          ))}
+        </div>
+      </section>
+
       <AdSense slot="header" variant="banner" />
 
       {/* Finance Calculators (main traffic) */}
@@ -37,25 +72,7 @@ export default function Home() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {FINANCE_CALCULATORS.map((calc) => (
-            <Link
-              key={calc.slug}
-              href={`/calculator/${calc.slug}`}
-              className="group bg-dark-surface border border-dark-border rounded-xl p-6 hover:border-accent-500/50 hover:shadow-lg hover:shadow-accent-500/5 transition-all"
-            >
-              <div className="text-3xl mb-3">{calc.icon}</div>
-              <h3 className="text-lg font-semibold text-text-primary group-hover:text-accent-500 transition-colors mb-2">
-                {calc.title}
-              </h3>
-              <p className="text-text-secondary text-sm leading-relaxed">
-                {calc.description}
-              </p>
-              <div className="mt-4 flex items-center text-accent-500 text-sm font-medium">
-                Try Calculator
-                <svg className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </div>
-            </Link>
+            <CalculatorCard key={calc.slug} calc={calc} />
           ))}
         </div>
       </section>
