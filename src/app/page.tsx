@@ -12,25 +12,15 @@ export const metadata: Metadata = {
   openGraph: openGraphWithUrl(SITE_URL),
 };
 
-function CalculatorCard({ calc }: { calc: CalculatorMeta }) {
+/** Compact link (icon + name) for the popular row and utility tools. */
+function CompactCalculatorLink({ calc }: { calc: CalculatorMeta }) {
   return (
     <Link
       href={`/calculator/${calc.slug}`}
-      className="group bg-dark-surface border border-dark-border rounded-xl p-6 hover:border-accent-500/50 hover:shadow-lg hover:shadow-accent-500/5 transition-all"
+      className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-dark-surface border border-dark-border text-sm font-medium text-text-secondary hover:text-accent-500 hover:border-accent-500/50 transition-colors"
     >
-      <div className="text-3xl mb-3">{calc.icon}</div>
-      <h3 className="text-lg font-semibold text-text-primary group-hover:text-accent-500 transition-colors mb-2">
-        {calc.title}
-      </h3>
-      <p className="text-text-secondary text-sm leading-relaxed">
-        {calc.description}
-      </p>
-      <div className="mt-4 flex items-center text-accent-500 text-sm font-medium">
-        Try Calculator
-        <svg className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-        </svg>
-      </div>
+      <span aria-hidden="true" className="text-base">{calc.icon}</span>
+      {calc.title}
     </Link>
   );
 }
@@ -50,13 +40,13 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Popular: the header's direct links (top of the CALCULATORS priority list) */}
+      {/* Popular (compact, like the tools row): the header's direct links, top of the CALCULATORS priority list */}
       <section id="popular" className="container mx-auto px-4 pt-12 pb-6">
-        <h2 className="text-2xl font-bold text-text-primary mb-6">Popular Calculators</h2>
+        <h2 className="text-lg font-semibold text-text-primary mb-3">Popular Calculators</h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="flex flex-wrap gap-2">
           {HEADER_DIRECT_LINKS.map((calc) => (
-            <CalculatorCard key={calc.slug} calc={calc} />
+            <CompactCalculatorLink key={calc.slug} calc={calc} />
           ))}
         </div>
       </section>
@@ -72,7 +62,25 @@ export default function Home() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {FINANCE_CALCULATORS.map((calc) => (
-            <CalculatorCard key={calc.slug} calc={calc} />
+            <Link
+              key={calc.slug}
+              href={`/calculator/${calc.slug}`}
+              className="group bg-dark-surface border border-dark-border rounded-xl p-6 hover:border-accent-500/50 hover:shadow-lg hover:shadow-accent-500/5 transition-all"
+            >
+              <div className="text-3xl mb-3">{calc.icon}</div>
+              <h3 className="text-lg font-semibold text-text-primary group-hover:text-accent-500 transition-colors mb-2">
+                {calc.title}
+              </h3>
+              <p className="text-text-secondary text-sm leading-relaxed">
+                {calc.description}
+              </p>
+              <div className="mt-4 flex items-center text-accent-500 text-sm font-medium">
+                Try Calculator
+                <svg className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </div>
+            </Link>
           ))}
         </div>
       </section>
@@ -83,14 +91,7 @@ export default function Home() {
 
         <div className="flex flex-wrap gap-2">
           {UTILITY_CALCULATORS.map((calc) => (
-            <Link
-              key={calc.slug}
-              href={`/calculator/${calc.slug}`}
-              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-dark-surface border border-dark-border text-sm font-medium text-text-secondary hover:text-accent-500 hover:border-accent-500/50 transition-colors"
-            >
-              <span aria-hidden="true" className="text-base">{calc.icon}</span>
-              {calc.title}
-            </Link>
+            <CompactCalculatorLink key={calc.slug} calc={calc} />
           ))}
         </div>
       </section>
