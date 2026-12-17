@@ -4,9 +4,13 @@
  * rewritten to "4" before the user finishes typing.
  */
 
-/** Keeps digits, dots and thousands separators. */
-export function sanitizeNumberText(input: string): string {
-  return input.replace(/[^0-9.,]/g, '');
+/** Keeps digits, dots and thousands separators, plus a leading minus when negatives are allowed. */
+export function sanitizeNumberText(input: string, allowNegative = false): string {
+  const kept = input.replace(/[^0-9.,]/g, '');
+  const dot = kept.indexOf('.');
+  // Only the first dot counts: "4.5.6" -> "4.56".
+  const digits = dot < 0 ? kept : kept.slice(0, dot + 1) + kept.slice(dot + 1).replace(/\./g, '');
+  return allowNegative && input.trimStart().startsWith('-') ? `-${digits}` : digits;
 }
 
 /** Parses typed text ("25,000", "4.", ".5"); null when there is no number yet ("" or "."). */
@@ -23,13 +27,32 @@ export interface NumberDraft {
 }
 
 /**
- * Next state of a required number field after a keystroke.
+ * Next state of a required number field after a keystroke. The value is rounded to `decimals` places.
  * Values below min are clamped but the typed text stays (the user may still be typing "0.5" toward a
- * larger number); values above max replace the text with max so the field matches the value used.
+ * larger number, or "-" before the digits); values above max replace the text with max so the field
+ * matches the value used.
  */
-export function nextNumberDraft(input: string, min: number, max: number): NumberDraft {
-  const text = sanitizeNumberText(input);
-  const parsed = parseNumberText(text) ?? 0;
+export function nextNumberDraft(input: string, min: number, max: number, decimals: number): NumberDraft {
+  const text = sanitizeNumberText(input, min < 0);
+  const parsed = roundTo(parseNumberText(text) ?? 0, decimals);
   if (parsed > max) return { text: String(max), value: max };
   return { text, value: Math.max(min, parsed) };
+}
+
+/** Rounds so the value used in calculations is the one shown after blur (no hidden digits). */
+export function roundTo(value: number, decimals: number): number {
+  const factor = 10 ** decimals;
+  return Math.round(value * factor) / factor;
+}
+
+/** Decimal places a field keeps: whole numbers only, otherwise 2 or the step's own precision (0.125 -> 3). */
+export function fieldDecimals(step: number, isInteger: boolean): number {
+  if (isInteger) return 0;
+  const stepDecimals = String(step).split('.')[1]?.length ?? 0;
+  return Math.max(2, stepDecimals);
+}
+
+/** Display for amount fields that show their placeholder instead of 0. */
+export function blankWhenZero(value: number): string {
+  return value ? String(value) : '';
 }

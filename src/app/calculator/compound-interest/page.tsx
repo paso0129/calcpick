@@ -215,6 +215,7 @@ export default function CompoundInterestCalculator() {
 
               <NumberInput
                 label="Investment Period"
+                integer
                 value={years}
                 onChange={setYears}
                 min={1}

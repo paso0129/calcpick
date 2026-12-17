@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useId, useState } from 'react';
+import { useCallback, useId } from 'react';
 import { formatNumber } from '@/lib/format';
-import { nextNumberDraft } from '@/lib/number-input';
+import { fieldDecimals } from '@/lib/number-input';
+import DecimalInput from './DecimalInput';
 
 interface NumberInputProps {
   label: string;
@@ -15,6 +16,8 @@ interface NumberInputProps {
   suffix?: string;
   showSlider?: boolean;
   helpText?: string;
+  /** Whole numbers only (months, years): typed fractions are rounded so the field shows what is used. */
+  integer?: boolean;
 }
 
 export default function NumberInput({
@@ -28,24 +31,20 @@ export default function NumberInput({
   suffix,
   showSlider = false,
   helpText,
+  integer = false,
 }: NumberInputProps) {
   const inputId = useId();
   const helpId = useId();
-  // Text typed while focused; null shows the formatted value (blur, slider, presets).
-  const [draft, setDraft] = useState<string | null>(null);
-  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const next = nextNumberDraft(e.target.value, min, max);
-    setDraft(next.text);
-    onChange(next.value);
-  }, [onChange, min, max]);
-
   const handleSliderChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     onChange(parseFloat(e.target.value));
   }, [onChange]);
 
-  const displayValue = draft ?? (suffix === '%'
-    ? value.toString()
-    : formatNumber(value, step < 1 ? 2 : 0));
+  const decimals = fieldDecimals(step, integer);
+  // A fraction (e.g. $4.50 in a whole-dollar field) is shown, not rounded away.
+  const format = (v: number) => {
+    if (suffix === '%') return v.toString();
+    return formatNumber(v, Number.isInteger(v) && step >= 1 ? 0 : decimals);
+  };
 
   return (
     <div className="mb-4">
@@ -58,14 +57,15 @@ export default function NumberInput({
             {prefix}
           </span>
         )}
-        <input
+        <DecimalInput
           id={inputId}
           aria-describedby={helpText ? helpId : undefined}
-          type="text"
-          inputMode="decimal"
-          value={displayValue}
-          onChange={handleInputChange}
-          onBlur={() => setDraft(null)}
+          value={value}
+          onChange={onChange}
+          min={min}
+          max={max}
+          decimals={decimals}
+          format={format}
           className={`w-full bg-dark-elevated border border-dark-border rounded-lg px-3 py-2.5 text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent transition-colors ${
             prefix ? 'pl-7' : ''
           } ${suffix ? 'pr-8' : ''}`}

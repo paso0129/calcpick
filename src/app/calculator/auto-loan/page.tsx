@@ -185,6 +185,7 @@ export default function AutoLoanCalculatorPage() {
               />
               <NumberInput
                 label="Loan Term"
+                integer
                 value={loanTerm}
                 onChange={setLoanTerm}
                 min={12}

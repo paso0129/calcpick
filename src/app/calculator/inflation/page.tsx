@@ -209,6 +209,7 @@ export default function InflationCalculator() {
                 <>
                   <NumberInput
                     label="From Year"
+                    integer
                     value={fromYear}
                     onChange={setFromYear}
                     min={MIN_YEAR}
@@ -218,6 +219,7 @@ export default function InflationCalculator() {
                   />
                   <NumberInput
                     label="To Year"
+                    integer
                     value={toYear}
                     onChange={setToYear}
                     min={MIN_YEAR}
@@ -233,6 +235,7 @@ export default function InflationCalculator() {
                 <>
                   <NumberInput
                     label="Years into the Future"
+                    integer
                     value={projYears}
                     onChange={setProjYears}
                     min={1}
