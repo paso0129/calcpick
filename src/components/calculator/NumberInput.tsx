@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useId } from 'react';
+import { useCallback, useId, useState } from 'react';
 import { formatNumber } from '@/lib/format';
+import { nextNumberDraft } from '@/lib/number-input';
 
 interface NumberInputProps {
   label: string;
@@ -30,23 +31,21 @@ export default function NumberInput({
 }: NumberInputProps) {
   const inputId = useId();
   const helpId = useId();
+  // Text typed while focused; null shows the formatted value (blur, slider, presets).
+  const [draft, setDraft] = useState<string | null>(null);
   const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value.replace(/[^0-9.]/g, '');
-    const parsed = parseFloat(raw);
-    if (!isNaN(parsed)) {
-      onChange(Math.min(max, Math.max(min, parsed)));
-    } else if (raw === '' || raw === '.') {
-      onChange(0);
-    }
+    const next = nextNumberDraft(e.target.value, min, max);
+    setDraft(next.text);
+    onChange(next.value);
   }, [onChange, min, max]);
 
   const handleSliderChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     onChange(parseFloat(e.target.value));
   }, [onChange]);
 
-  const displayValue = suffix === '%'
+  const displayValue = draft ?? (suffix === '%'
     ? value.toString()
-    : formatNumber(value, step < 1 ? 2 : 0);
+    : formatNumber(value, step < 1 ? 2 : 0));
 
   return (
     <div className="mb-4">
@@ -66,6 +65,7 @@ export default function NumberInput({
           inputMode="decimal"
           value={displayValue}
           onChange={handleInputChange}
+          onBlur={() => setDraft(null)}
           className={`w-full bg-dark-elevated border border-dark-border rounded-lg px-3 py-2.5 text-text-primary text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-transparent transition-colors ${
             prefix ? 'pl-7' : ''
           } ${suffix ? 'pr-8' : ''}`}

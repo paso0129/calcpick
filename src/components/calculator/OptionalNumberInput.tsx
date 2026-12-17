@@ -1,6 +1,7 @@
 'use client';
 
 import { ChangeEvent, useEffect, useId, useState } from 'react';
+import { parseNumberText, sanitizeNumberText } from '@/lib/number-input';
 
 interface OptionalNumberInputProps {
   label: string;
@@ -30,21 +31,19 @@ export default function OptionalNumberInput({
   const [text, setText] = useState(toText(value));
 
   useEffect(() => {
-    const parsed = text.trim() === '' ? null : Number(text.replace(/,/g, ''));
-    if (parsed !== value) setText(toText(value));
+    if (parseNumberText(text) !== value) setText(toText(value));
     // Only sync when the value changes from outside (e.g. share URL, reset).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value.replace(/[^0-9.]/g, '');
+    const raw = sanitizeNumberText(e.target.value);
     setText(raw);
-    if (raw === '' || raw === '.') {
+    const parsed = parseNumberText(raw);
+    if (parsed === null) {
       onChange(null);
       return;
     }
-    const parsed = parseFloat(raw);
-    if (Number.isNaN(parsed)) return;
     const clamped = Math.min(max, parsed);
     if (clamped !== parsed) setText(String(clamped));
     onChange(clamped);
