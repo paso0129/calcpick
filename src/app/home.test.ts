@@ -16,7 +16,7 @@ const hrefsIn = (fragment: string) =>
   Array.from(fragment.matchAll(/href="(\/calculator\/[^"]+)"/g), (m) => m[1]);
 
 describe('home page', () => {
-  it('shows a compact popular row of the header direct links between the hero and finance calculators', () => {
+  it('shows the header direct links as popular tiles between the hero and finance calculators', () => {
     const hero = html.indexOf('</section>');
     const popular = html.indexOf('<section id="popular"');
     const finance = html.indexOf('<section id="calculators"');
@@ -24,8 +24,10 @@ describe('home page', () => {
 
     expect(popular).toBeGreaterThan(hero);
     expect(popular).toBeLessThan(finance);
-    expect(row).toContain('>Popular Calculators</h2>');
+    expect(row).toMatch(/<h2[^>]*>\s*Popular Calculators\s*<\/h2>/);
     expect(hrefsIn(row)).toEqual(HEADER_DIRECT_LINKS.map((c) => `/calculator/${c.slug}`));
+    expect(HEADER_DIRECT_LINKS.filter((c) => !row.includes(`>${c.shortTitle}</span>`))).toEqual([]);
+    expect(HEADER_DIRECT_LINKS.filter((c) => !row.includes(`aria-hidden="true" class="text-2xl leading-none">${c.icon}<`))).toEqual([]);
     expect(HEADER_DIRECT_LINKS.filter((c) => row.includes(c.description))).toEqual([]);
   });
 

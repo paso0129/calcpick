@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: openGraphWithUrl(SITE_URL),
 };
 
-/** Compact link (icon + name) for the popular row and utility tools. */
+/** Compact link (icon + name) for the utility tools row. */
 function CompactCalculatorLink({ calc }: { calc: CalculatorMeta }) {
   return (
     <Link
@@ -40,13 +40,25 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Popular (compact, like the tools row): the header's direct links, top of the CALCULATORS priority list */}
-      <section id="popular" className="container mx-auto px-4 pt-12 pb-6">
-        <h2 className="text-lg font-semibold text-text-primary mb-3">Popular Calculators</h2>
+      {/* Popular: three equal tiles (3 columns at every width) for the header's direct links,
+          the top of the CALCULATORS priority list */}
+      <section id="popular" className="container mx-auto px-4 pt-8 pb-2">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-text-secondary text-center mb-3">
+          Popular Calculators
+        </h2>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 max-w-xl mx-auto">
           {HEADER_DIRECT_LINKS.map((calc) => (
-            <CompactCalculatorLink key={calc.slug} calc={calc} />
+            <Link
+              key={calc.slug}
+              href={`/calculator/${calc.slug}`}
+              className="group flex flex-col items-center justify-center gap-1.5 min-h-[88px] px-1 py-3 rounded-xl bg-dark-surface border border-dark-border hover:border-accent-500/50 transition-colors text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500"
+            >
+              <span aria-hidden="true" className="text-2xl leading-none">{calc.icon}</span>
+              <span className="text-xs sm:text-sm font-medium leading-tight text-text-secondary group-hover:text-accent-500 transition-colors">
+                {calc.shortTitle}
+              </span>
+            </Link>
           ))}
         </div>
       </section>
